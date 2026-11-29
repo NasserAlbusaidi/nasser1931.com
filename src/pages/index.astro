@@ -105,6 +105,7 @@ const structuredData = {
           <figcaption slot="caption"><span class="eyebrow">Home base</span><span>Muscat, Oman</span><small>This site as a solar system. Planet, ring, and sun textures by <a href="https://www.solarsystemscope.com/textures/" rel="noopener">Solar System Scope</a>, CC BY 4.0, based on NASA imagery.</small></figcaption>
         </Orrery>
       </section>
+      <div class="voyage" data-voyage aria-hidden="true"></div>
       <div class="home-content">
         {nowFeed.length > 0 && <aside class="now-feed" aria-labelledby="now-title">
           <div class="now-heading"><p class="eyebrow" id="now-title">In orbit now</p><p>The newest thing in each part of the site.</p></div>
@@ -116,7 +117,7 @@ const structuredData = {
           </a></li>)}</ul>
         </aside>}
 
-        <section id="work" class="planet-section" aria-labelledby="work-title">
+        <section id="work" class="planet-section" data-voyage-stop="earth" aria-labelledby="work-title">
           <PlanetHeading body="earth" label="Earth · Projects" title="Things I have built" id="work-title" href="/builds" link={`All ${builds.builds.length} projects`} />
           <article id="rihla" class="rihla-showcase" aria-labelledby="rihla-title">
             <div class="rihla-copy">
@@ -150,19 +151,19 @@ const structuredData = {
           </article>
         </section>
 
-        <section id="races" class="planet-section" aria-labelledby="races-title">
+        <section id="races" class="planet-section" data-voyage-stop="mars" aria-labelledby="races-title">
           <PlanetHeading body="mars" label="Mars · Races" title="Swim, bike, run" id="races-title" href="/races" link="All races" />
           <RaceCard />
         </section>
 
-        {homeNotes.length > 0 && <section id="notes" class="planet-section" aria-labelledby="notes-title">
+        {homeNotes.length > 0 && <section id="notes" class="planet-section" data-voyage-stop="notes" aria-labelledby="notes-title">
           <PlanetHeading body="notes" label="Asteroid belt · Notes" title="Small things, written down" id="notes-title" href="/stupidshit" link="All notes" />
           <ul class="home-notes">{homeNotes.map(note => <li><a href={note.href}>
             <time datetime={note.date}>{date(note.date)}</time><strong>{note.title}</strong><span>{note.summary}</span>
           </a></li>)}</ul>
         </section>}
 
-        <section id="reading" class="planet-section" aria-labelledby="reading-title">
+        <section id="reading" class="planet-section" data-voyage-stop="saturn" aria-labelledby="reading-title">
           <PlanetHeading body="saturn" label="Saturn · Reading" title="On the shelf" id="reading-title" href="/reading" link="Reading list" />
           <p class="shelf-intro">What I’m reading now, then the most recent finishes.</p>
           <ShelfSpines /><ReadingSource />
@@ -173,5 +174,9 @@ const structuredData = {
       </div>
     </main>
     <Footer />
+    <script>
+      import { mountVoyage } from '../scripts/voyage/boot';
+      mountVoyage();
+    </script>
   </body>
 </html>

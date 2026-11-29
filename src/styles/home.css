@@ -116,4 +116,15 @@
   .project-store-links { grid-template-columns: minmax(0, 1fr); }
   .rihla-showcase { --showcase-inset: 1.25rem; }
 }
+/* The scroll voyage: a fixed 3D layer behind the sections, live only on wide screens in the dark theme (see boot.ts). */
+.voyage { display: none; }
+@media (min-width: 901px) {
+  .voyage { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; }
+  .voyage canvas { display: block; width: 100%; height: 100%; }
+  .home-content { position: relative; z-index: 1; }
+  .voyage-live .planet-section { padding-top: 42vh; }
+  .voyage-live .planet-section + .planet-section { margin-top: 2rem; }
+  .voyage-live .planet-section .planet-heading { grid-template-columns: minmax(0, 1fr) auto; }
+  .voyage-live .planet-section .planet-mark { display: none; }
+}
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
