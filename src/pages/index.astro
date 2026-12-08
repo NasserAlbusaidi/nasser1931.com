@@ -9,7 +9,7 @@ import season from '../data/season.json';
 import training from '../data/training.json';
 import builds from '../data/builds.json';
 import { races, pace, transitions } from '../lib/races';
-import { calendarWeeks, bikeIntensity, hm, SPORTS } from '../lib/training.mjs';
+import { calendarWeeks, bikeIntensity, hm, sessionPace, SPORTS } from '../lib/training.mjs';
 import { newestFirst, captureLine } from '../lib/sky.mjs';
 import { promotedNotes } from '../lib/now-feed.mjs';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
@@ -28,7 +28,24 @@ const daysTo = (race?: SeasonRace) => race ? Math.max(0, Math.floor((Date.parse(
 const legKm = (aRace?.legs ?? []).reduce((sum, leg) => sum + leg.km, 0);
 
 // Training: completed sessions, then planned ones, from intervals.icu via scripts/sync-training.mjs.
-type Session = { date: string; sport: string; minutes: number; load: number; if: number | null; done: boolean };
+type Session = { date: string; sport: string; minutes: number; km: number | null; elev: number | null; load: number; if: number | null; indoor: boolean | null; done: boolean };
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const detail = (s: Session) => {
+  const d = new Date(`${s.date}T00:00:00Z`);
+  const where = s.indoor === true ? 'Indoor' : s.indoor === false ? 'Outdoor' : null;
+  const rows: [string, string][] = [['Duration', `${hm(s.minutes)} h`]];
+  if (s.km) rows.push(['Distance', `${s.sport === 'swim' ? Math.round(s.km * 1000) + ' m' : s.km.toFixed(1) + ' km'}`]);
+  const p = sessionPace(s);
+  if (p) rows.push([s.sport === 'bike' ? 'Speed' : 'Pace', p]);
+  if (s.elev) rows.push(['Elevation', `${s.elev} m`]);
+  rows.push(['Load', String(s.load)]);
+  if (s.if) rows.push(['Intensity factor', s.if.toFixed(2)]);
+  return JSON.stringify({
+    title: [SPORT_NAME[s.sport], where].filter(Boolean).join(' · '),
+    when: `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} · ${s.done ? 'Done' : 'Planned'}`,
+    rows,
+  });
+};
 const sessions = training.sessions as Session[];
 const weeks = calendarWeeks(sessions, training.from, training.to);
 const maxWeek = Math.max(1, ...weeks.map(w => w.total));
@@ -97,7 +114,13 @@ const structuredData = {
           </div>
         </div>
         <div class="legs" aria-hidden="true">{aRace.legs.map(leg => <span class:list={['leg', leg.leg.toLowerCase()]} style={`width:${(leg.km / legKm * 100).toFixed(2)}%`}></span>)}</div>
-        <p class="legs-key">{aRace.legs.map(leg => <span class={leg.leg.toLowerCase()}>{leg.leg} {leg.km} km</span>)}<span class="muted">{legKm.toFixed(0)} km, drawn to scale</span></p>
+        <p class="legs-key">{aRace.legs.map((leg, i) => {
+          const start = aRace.legs.slice(0, i).reduce((sum, l) => sum + l.km, 0) / legKm * 100;
+          const mid = start + leg.km / legKm * 50;
+          const pos = i === 0 ? 'left:0' : i === aRace.legs.length - 1 ? 'right:0' : `left:${mid.toFixed(2)}%`;
+          return <span class:list={[leg.leg.toLowerCase(), { mid: i > 0 && i < aRace.legs.length - 1 }]} style={pos}>{leg.leg} {leg.km} km</span>;
+        })}</p>
+        <p class="legs-total muted">{legKm.toFixed(0)} km, drawn to scale</p>
       </section>}
 
       {aRace && <section class="season" aria-label="Season">
@@ -124,13 +147,19 @@ const structuredData = {
               <th scope="row">{shortDate(week.start)}</th>
               {week.days.map(d => <td data-date={d.date}>
                 <span class="cal-day">{Number(d.date.slice(8))}</span>
-                {d.sessions.map(s => <span class:list={['chip', s.sport, { plan: !s.done }]}><span class="sr-only">{SPORT_NAME[s.sport]} {s.done ? '' : '(planned) '}</span><span>{hm(s.minutes)}</span><span>{s.load}</span></span>)}
+                {d.sessions.map(s => <button type="button" class:list={['chip', s.sport, { plan: !s.done }]} data-detail={detail(s)} aria-haspopup="dialog"><span class="sr-only">{SPORT_NAME[s.sport]} {s.done ? '' : '(planned) '}</span><span>{hm(s.minutes)}</span><span>{s.load}</span></button>)}
               </td>)}
               <td class="num"><strong>{(week.total / 60).toFixed(1)}</strong><span>{week.load} load</span></td>
             </tr>)}</tbody>
           </table>
         </div>
-        <p class="source">Chips show duration and training load. From intervals.icu, updated {longDate(training.updated)}.</p>
+        <div class="chip-card" id="chip-card" role="dialog" aria-labelledby="chip-card-title" hidden>
+          <button type="button" class="chip-card-close" aria-label="Close">×</button>
+          <p class="chip-card-title" id="chip-card-title"></p>
+          <p class="chip-card-when"></p>
+          <dl></dl>
+        </div>
+        <p class="source">Chips show duration and training load. Click one for distance and pace. From intervals.icu, updated {longDate(training.updated)}.</p>
       </section>
 
       <section class="block split" aria-label="Volume and intensity">
@@ -248,6 +277,44 @@ const structuredData = {
           line.append(tickEl);
         }
       }
+
+      // Session details: one card, placed under the chip that opened it.
+      const card = document.getElementById('chip-card') as HTMLElement | null;
+      const section = document.getElementById('training');
+      let opener: HTMLElement | null = null;
+      const closeCard = () => {
+        if (!card || card.hidden) return;
+        card.hidden = true;
+        opener?.setAttribute('aria-expanded', 'false');
+        opener?.focus();
+        opener = null;
+      };
+      document.querySelectorAll<HTMLElement>('.chip[data-detail]').forEach(chip => chip.addEventListener('click', event => {
+        event.stopPropagation();
+        if (!card || !section) return;
+        if (opener === chip) { closeCard(); return; }
+        opener?.setAttribute('aria-expanded', 'false');
+        const data = JSON.parse(chip.dataset.detail ?? '{}') as { title: string; when: string; rows: [string, string][] };
+        card.querySelector('.chip-card-title')!.textContent = data.title;
+        card.querySelector('.chip-card-when')!.textContent = data.when;
+        const dl = card.querySelector('dl')!;
+        dl.replaceChildren(...data.rows.flatMap(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; return [dt, dd]; }));
+        card.className = `chip-card ${[...chip.classList].filter(c => c !== 'chip').join(' ')}`;
+        card.hidden = false;
+        const s = section.getBoundingClientRect(), c = chip.getBoundingClientRect();
+        const left = Math.min(Math.max(0, c.left - s.left), s.width - card.offsetWidth);
+        card.style.left = `${left}px`;
+        card.style.top = `${c.bottom - s.top + 6}px`;
+        opener = chip;
+        chip.setAttribute('aria-expanded', 'true');
+        card.querySelector<HTMLElement>('.chip-card-close')?.focus({ preventScroll: true });
+      }));
+      card?.querySelector('.chip-card-close')?.addEventListener('click', closeCard);
+      card?.addEventListener('click', event => event.stopPropagation());
+      document.addEventListener('click', closeCard);
+      document.addEventListener('keydown', event => { if (event.key === 'Escape') closeCard(); });
+      window.addEventListener('resize', closeCard);
+      document.querySelector('.cal-scroll')?.addEventListener('scroll', closeCard);
 
       // Ring today's square in Muscat time (UTC+4, no daylight saving).
       const today = new Date(Date.now() + 4 * 3600000).toISOString().slice(0, 10);

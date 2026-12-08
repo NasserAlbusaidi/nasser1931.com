@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Writes src/data/training.json for the homepage calendar: completed sessions
 // from intervals.icu for the last four weeks, planned workouts for the next six.
-// Only date, sport, minutes, training load and the ride intensity factor are
-// kept. Names, descriptions, notes, heart rate, power and locations never leave
-// intervals.icu. Idempotent: writes only when the content changes.
+// Only date, sport, minutes, distance, elevation gain, training load, the ride
+// intensity factor and an indoor flag are kept. Names, descriptions, notes,
+// heart rate, power and locations never leave intervals.icu. Idempotent: writes only when the content changes.
 //
 // Env: INTERVALS_API_KEY, INTERVALS_ATHLETE_ID (VITE_ prefixes also read).
 
@@ -48,13 +48,18 @@ const main = async () => {
 		const ftp = a.icu_ftp || null;
 		const np = a.icu_weighted_avg_watts || null;
 		const intensity = kind === 'bike' ? (a.icu_intensity ? a.icu_intensity / 100 : np && ftp ? np / ftp : null) : null;
-		return [{ date: a.start_date_local.slice(0, 10), sport: kind, minutes: Math.round(a.moving_time / 60), load: a.icu_training_load ?? 0, if: intensity ? round2(intensity) : null, done: true }];
+		return [{
+			date: a.start_date_local.slice(0, 10), sport: kind, minutes: Math.round(a.moving_time / 60),
+			km: a.distance ? round2(a.distance / 1000) : null, elev: a.total_elevation_gain ? Math.round(a.total_elevation_gain) : null,
+			load: a.icu_training_load ?? 0, if: intensity ? round2(intensity) : null,
+			indoor: kind === 'strength' ? null : Boolean(a.trainer || /^Virtual/.test(a.type)), done: true,
+		}];
 	});
 	const planned = (events || []).flatMap((e) => {
 		const kind = sport(e.type);
 		const date = (e.start_date_local || '').slice(0, 10);
 		if (!kind || !date || e.paired_activity_id || !e.moving_time) return [];
-		return [{ date, sport: kind, minutes: Math.round(e.moving_time / 60), load: e.icu_training_load ?? 0, if: null, done: false }];
+		return [{ date, sport: kind, minutes: Math.round(e.moving_time / 60), km: e.distance ? round2(e.distance / 1000) : null, elev: null, load: e.icu_training_load ?? 0, if: null, indoor: null, done: false }];
 	});
 	const sessions = [...done, ...planned].sort((a, b) => a.date.localeCompare(b.date) || Number(b.done) - Number(a.done));
 

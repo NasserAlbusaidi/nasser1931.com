@@ -39,3 +39,12 @@ test('hm formats minutes as h:mm', () => {
   assert.equal(hm(245), '4:05');
   assert.equal(hm(0), '0:00');
 });
+
+import { sessionPace } from '../src/lib/training.mjs';
+test('pace uses each sport\'s unit and needs a distance', () => {
+  assert.equal(sessionPace({ sport: 'run', minutes: 20, km: 4 }), '5:00 /km');
+  assert.equal(sessionPace({ sport: 'bike', minutes: 120, km: 60 }), '30.0 km/h');
+  assert.equal(sessionPace({ sport: 'swim', minutes: 20, km: 1 }), '2:00 /100 m');
+  assert.equal(sessionPace({ sport: 'run', minutes: 20, km: null }), null);
+  assert.equal(sessionPace({ sport: 'strength', minutes: 40, km: 1 }), null);
+});

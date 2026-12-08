@@ -28,7 +28,10 @@
 .hero-who { color: var(--muted); max-width: 32ch; }
 .legs { display: flex; height: 56px; margin-top: 1.75rem; }
 .leg.swim { background: var(--swim); } .leg.bike { background: var(--bike); } .leg.run { background: var(--run); }
-.legs-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; margin: .5rem 0 0; font-size: var(--text-label); font-weight: 700; }
+.legs-key { position: relative; height: 1.4rem; margin: .5rem 0 0; font-size: var(--text-label); font-weight: 700; }
+.legs-key span { position: absolute; top: 0; white-space: nowrap; }
+.legs-key span.mid { transform: translateX(-50%); }
+.legs-total { margin: .15rem 0 0; font-size: var(--text-label); text-align: right; }
 .legs-key .swim { color: var(--swim); } .legs-key .bike { color: var(--accent); }
 
 /* Season line */
@@ -72,7 +75,9 @@
 .cal td.past { background: var(--past); }
 .cal td.today { box-shadow: inset 0 0 0 3px var(--accent); }
 .cal-day { display: block; font-size: .75rem; color: var(--muted); padding: 0 4px 2px; }
-.chip { display: flex; justify-content: space-between; gap: 4px; margin: 0 2px 3px; padding: 1px 5px; font-size: .75rem; font-weight: 700; white-space: nowrap; color: #fff; border: 2px solid transparent; }
+.chip { display: flex; width: calc(100% - 4px); justify-content: space-between; gap: 4px; margin: 0 2px 3px; padding: 1px 5px; font: 700 .75rem/1.4 var(--font-ui); white-space: nowrap; color: #fff; border: 2px solid transparent; border-radius: 0; cursor: pointer; text-align: left; }
+.chip:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
+.chip[aria-expanded="true"] { outline: 3px solid var(--ink); outline-offset: 1px; }
 .chip.swim { background: var(--swim); border-color: var(--swim); }
 .chip.bike { background: var(--bike); border-color: var(--bike); }
 .chip.run { background: var(--run); border-color: var(--run); color: var(--bg); }
@@ -141,3 +146,16 @@ html.dark .dark-band { background: var(--surface); }
   .season-mark.b span { bottom: auto; top: calc(100% + 1.5rem); padding: 0; }
   .season-line { height: 6rem; }
 }
+
+/* Session detail card */
+#training { position: relative; }
+.chip-card { position: absolute; z-index: 5; width: 15rem; background: var(--bg); color: var(--ink); border: 2px solid var(--ink); border-top-width: 6px; padding: .7rem .9rem .8rem; box-shadow: 6px 6px 0 rgba(0,0,0,.12); }
+.chip-card.swim { border-top-color: var(--swim); } .chip-card.bike { border-top-color: var(--bike); } .chip-card.strength { border-top-color: var(--strength); }
+.chip-card.plan { border-style: dashed; border-top-style: solid; }
+.chip-card-close { position: absolute; top: .1rem; right: .1rem; width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); font: 400 1.5rem/1 var(--font-ui); }
+.chip-card-close:hover { background: var(--mark); color: var(--on-mark); }
+.chip-card-title { margin: 0; font-weight: 900; font-size: var(--text-lead); padding-right: 2rem; }
+.chip-card-when { margin: 0 0 .5rem; font-size: var(--text-label); color: var(--muted); }
+.chip-card dl { display: grid; grid-template-columns: auto 1fr; gap: .15rem 1rem; margin: 0; font-size: var(--text-label); }
+.chip-card dt { color: var(--muted); }
+.chip-card dd { margin: 0; text-align: right; font-weight: 700; }

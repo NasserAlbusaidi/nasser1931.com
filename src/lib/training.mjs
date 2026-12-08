@@ -62,3 +62,14 @@ export function bikeIntensity(sessions) {
 }
 
 export const hm = (minutes) => `${Math.floor(minutes / 60)}:${String(Math.round(minutes % 60)).padStart(2, '0')}`;
+
+// Pace in each sport's own unit: swim per 100 m, bike km/h, run per km.
+export function sessionPace(s) {
+  if (!s.km || !s.minutes) return null;
+  const secs = s.minutes * 60;
+  const clock = (x) => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
+  if (s.sport === 'swim') return `${clock(secs / (s.km * 10))} /100 m`;
+  if (s.sport === 'bike') return `${(s.km / (secs / 3600)).toFixed(1)} km/h`;
+  if (s.sport === 'run') return `${clock(secs / s.km)} /km`;
+  return null;
+}
