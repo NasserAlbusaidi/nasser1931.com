@@ -1,0 +1,94 @@
+---
+// /training: the season plan and every synced week of swim / bike / run volume. Totals only:
+// no heart rate, power, load, or health numbers, and no per-session log (owner's call, 8 Dec 2026).
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import SeasonMap from '../../components/SeasonMap.astro';
+import VolumeBars from '../../components/VolumeBars.astro';
+import training from '../../data/training.json';
+import { totals, enduranceHours, activeWeekStreak } from '../../lib/training.mjs';
+
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Muscat' }).format(new Date());
+const weeks = training.weeks;
+const all = totals(weeks);
+const streak = activeWeekStreak(weeks, today);
+const first = weeks[0]?.week;
+const fmt = (value: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) =>
+  new Intl.DateTimeFormat('en-GB', { ...opts, timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`));
+const biggest = weeks.reduce((best, week) => (!best || enduranceHours(week) > enduranceHours(best) ? week : best), null as (typeof weeks)[number] | null);
+const sports = [
+  { id: 'swim', label: 'Swim', unit: 'km' },
+  { id: 'bike', label: 'Bike', unit: 'km' },
+  { id: 'run', label: 'Run', unit: 'km' },
+] as const;
+const cell = (value: number) => (value ? value : '·');
+---
+<!doctype html>
+<html lang="en">
+  <head><BaseHead title="Training — Nasser Al Busaidi" description="The road to IRONMAN Oman: the 2027 season plan and every week of swim, bike and run volume." /></head>
+  <body>
+    <Header />
+    <main id="main-content" tabindex="-1" class="interior training-page">
+      <PageIntro title="Training" eyebrow="The long build" description="The 2027 season, week by week: what the plan asks for, and what actually got done." />
+
+      <section aria-labelledby="season-title">
+        <div class="interior-section-head"><h2 id="season-title">The season</h2><span>Dec 2026 – Dec 2027</span></div>
+        <SeasonMap today={today} detailed />
+      </section>
+
+      <section aria-labelledby="weeks-title">
+        <div class="interior-section-head"><h2 id="weeks-title">Recent weeks</h2><span>Last {Math.min(26, weeks.length)}</span></div>
+        <VolumeBars weeks={weeks.slice(-26)} today={today} tall />
+      </section>
+
+      {first && <section aria-labelledby="totals-title">
+        <div class="interior-section-head"><h2 id="totals-title">Since {fmt(first, { month: 'long', year: 'numeric' })}</h2><span>{weeks.length} weeks synced</span></div>
+        <dl class="training-totals">
+          {sports.map(s => <div class:list={['total', `total-${s.id}`]}><dt>{s.label}</dt><dd>{all[s.id].km.toFixed(0)}<small> {s.unit}</small></dd><dd class="total-sub">{all[s.id].hours.toFixed(0)} h · {all[s.id].sessions} sessions</dd></div>)}
+          <div class="total total-strength"><dt>Strength</dt><dd>{all.strength.sessions}<small> sessions</small></dd><dd class="total-sub">{all.strength.hours.toFixed(0)} h</dd></div>
+        </dl>
+        <p class="training-facts">{streak > 0 && `${streak} ${streak === 1 ? 'week' : 'weeks'} in a row with a swim, ride or run. `}{biggest && enduranceHours(biggest) > 0 && <>Biggest week: {enduranceHours(biggest)} h, week of {fmt(biggest.week)}.</>}</p>
+      </section>}
+
+      <section aria-labelledby="log-title">
+        <div class="interior-section-head"><h2 id="log-title">Every week</h2><span>Newest first</span></div>
+        <div class="week-table-wrap">
+          <table class="week-table">
+            <thead><tr><th scope="col">Week of</th><th scope="col">Hours</th><th scope="col">Swim km</th><th scope="col">Bike km</th><th scope="col">Run km</th><th scope="col">Lifts</th></tr></thead>
+            <tbody>{weeks.slice().reverse().map(week => <tr>
+              <th scope="row">{fmt(week.week)}</th><td>{cell(enduranceHours(week))}</td><td>{cell(week.swim.km)}</td><td>{cell(week.bike.km)}</td><td>{cell(week.run.km)}</td><td>{cell(week.strength.sessions)}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+        <p class="training-note">Weekly totals of moving time and distance from intervals.icu, refreshed every six hours. No heart rate, power or health numbers here, on purpose.</p>
+      </section>
+    </main>
+    <Footer />
+  </body>
+</html>
+<style>
+  .training-page section { margin-top: 3.5rem; }
+  .training-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border-top: 3px solid var(--ink); }
+  .total { padding: 1.25rem 1.25rem 1.25rem 0; }
+  .total + .total { border-left: 1px solid var(--rule); padding-left: 1.25rem; }
+  .total dt { font: var(--text-label)/1 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }
+  .total-swim dt { color: var(--swim); } .total-bike dt { color: var(--bike); } .total-run dt { color: var(--run); } .total-strength dt { color: var(--muted); }
+  .total dd { margin: .5rem 0 0; font: 900 var(--text-display)/.9 var(--font-display); }
+  .total dd small { font: var(--text-label)/1 var(--font-mono); color: var(--muted); }
+  .total .total-sub { font: var(--text-label)/1.4 var(--font-mono); color: var(--muted); margin-top: .5rem; }
+  .training-facts, .training-note { font: var(--text-label)/1.6 var(--font-mono); color: var(--muted); margin-top: 1rem; }
+  .week-table-wrap { overflow-x: auto; }
+  .week-table { margin: 0; font-family: var(--font-mono); font-size: var(--text-label); font-variant-numeric: tabular-nums; }
+  .week-table th, .week-table td { padding: .55rem .75rem .55rem 0; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+  .week-table th:first-child { text-align: left; font-family: var(--font-mono); text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--ink); }
+  .week-table thead th { border-bottom: 2px solid var(--ink); text-align: right; }
+  .week-table thead th:first-child { text-align: left; color: var(--muted); }
+  @media (max-width: 720px) {
+    .training-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .total:nth-child(3) { border-left: 0; padding-left: 0; }
+    .total:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+    .total dd { font-size: var(--text-heading); }
+  }
+</style>

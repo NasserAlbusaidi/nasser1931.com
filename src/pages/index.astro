@@ -1,73 +1,61 @@
 ---
+// The Long Build (December 2026): the homepage as a race kit for the road to IRONMAN Oman.
+// Bib hero with the race countdowns, the season map, weekly volume, the Salalah target against
+// the last 70.3, the results sheet, then the rest of the site as aid stations.
 import { Picture } from 'astro:assets';
-import Earth from '../assets/earth-arabia.png';
-import FowShip from '../assets/fogofwar/side-strike.png';
-import ProjectPreview from '../components/ProjectPreview.astro';
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import ReadingSource from '../components/ReadingSource.astro';
-import ShelfSpines from '../components/ShelfSpines.astro';
-import RaceCard from '../components/RaceCard.astro';
-import WorldsCard from '../components/WorldsCard.astro';
+import SeasonMap from '../components/SeasonMap.astro';
+import VolumeBars from '../components/VolumeBars.astro';
+import RaceSplitBar from '../components/RaceSplitBar.astro';
 import SkyClosing from '../components/SkyClosing.astro';
-import Orrery from '../components/Orrery.astro';
-import PlanetHeading from '../components/PlanetHeading.astro';
-import PlanetMark from '../components/PlanetMark.astro';
-import { getCollection } from 'astro:content';
+import FowShip from '../assets/fogofwar/side-strike.png';
+import season from '../data/season.json';
+import training from '../data/training.json';
 import reading from '../data/reading.json';
-import nextRace from '../data/next-race.json';
-import { races } from '../lib/races';
-import { buildOrrery, latestDate } from '../lib/orrery';
-import { buildReadingSeries } from '../lib/reading-series.mjs';
-import { newestFirst } from '../lib/sky.mjs';
-import { buildNowFeed, promotedNotes } from '../lib/now-feed.mjs';
 import builds from '../data/builds.json';
+import { races, raceStatus, clock } from '../lib/races';
+import { daysUntil, phaseOn, totals, activeWeekStreak, enduranceHours, weekOf } from '../lib/training.mjs';
+import { newestFirst } from '../lib/sky.mjs';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import '../styles/home.css';
 
-const allBooks = [...reading.currently_reading, ...reading.finished]
-  .filter((book, index, all) => all.findIndex(other => other.title === book.title && other.author === book.author) === index);
-const upcoming = (nextRace as { race: { date: string; name: string } | null }).race;
-const latestFinish = races.find(race => race.status === 'finished');
-const skyPhotos = (await getCollection('sky')).sort(newestFirst);
-const latestSky = skyPhotos[0];
+// Build-time "today" in Muscat; the browser recomputes everything date-dependent.
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Muscat' }).format(new Date());
+const [salalah, oman] = season.races;
+const phase = phaseOn(season.phases, today);
+const weeks = training.weeks;
+const thisWeekStart = weekOf(today);
+const thisWeek = weeks.find(week => week.week === thisWeekStart) ?? null;
+const lastTwelve = weeks.slice(-12);
+const streak = activeWeekStreak(weeks, today);
+const block = totals(lastTwelve);
+const plannedThisWeek = season.plan.find(week => week.week === thisWeekStart)?.hours ?? null;
+
+// The last half-distance race is the baseline the Salalah target is measured against.
+const baseline = races.find(race => race.status === 'finished' && /half-distance/i.test(race.kind)) ?? null;
+const legOf = (leg: string) => baseline?.splits.find(split => split.leg === leg) ?? null;
+const baselineTransitions = baseline ? baseline.splits.filter(split => /^T\d$/i.test(split.leg)).reduce((sum, split) => sum + split.seconds, 0) : 0;
+const targetRows = salalah.target.splits.map(row => ({
+  leg: row.leg,
+  target: row.time,
+  then: row.leg === 'T1 + T2' ? (baselineTransitions ? clock(baselineTransitions) : null) : legOf(row.leg)?.time ?? null,
+}));
+
+const fmt = (value: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) =>
+  new Intl.DateTimeFormat('en-GB', { ...opts, timeZone: 'UTC' }).format(new Date(`${value.slice(0, 10)}T00:00:00Z`));
+
 const rihla = builds.builds.find(build => build.slug === 'rihla');
 const einstein = builds.builds.find(build => build.slug === 'einsteins-travel-bureau');
-// The solar system: each section's size and speed come from the data it already shows.
-const day = (value: Date) => value.toISOString().slice(0, 10);
-const notes = await getCollection('stupidshit');
-const readingTrack = buildReadingSeries(reading).filter(track => track.finishedCount + track.currentCount > 0).sort((a, b) => b.currentCount - a.currentCount)[0];
-const inProgress = (track: NonNullable<typeof readingTrack>) => track.books.filter(book => book.status === 'current')
-  .reduce((sum, book) => sum + (reading.currently_reading.find(item => item.title === book.matchedTitle)?.progress ?? 0) / 100, 0);
+const notes = (await getCollection('stupidshit'))
+  .filter(note => !(note.data.tags ?? []).includes('meta'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
 const nowReading = reading.currently_reading[0];
-const orrery = buildOrrery({
-  projects: { count: builds.builds.length, changed: builds.updated, moons: [rihla, einstein].filter(build => !!build).map(build => ({ name: build.name, note: build.label })) },
-  races: races.map(({ name, date, status }) => ({ name, date, status })),
-  notes: { count: notes.length, changed: latestDate(notes.map(note => day(note.data.date))) },
-  reading: {
-    count: allBooks.length,
-    changed: latestDate(reading.finished.map(book => book.finished)),
-    current: nowReading ? { title: nowReading.title, progress: nowReading.progress } : null,
-    series: readingTrack ? { name: readingTrack.name, total: readingTrack.total, done: readingTrack.finishedCount + inProgress(readingTrack) } : null,
-  },
-  sky: { count: skyPhotos.length, changed: latestSky ? day(latestSky.data.date) : null, latestTitle: latestSky?.data.title ?? null },
-});
-const noteRows = notes.map(note => ({ title: note.data.title, summary: note.data.summary, date: day(note.data.date), href: `/stupidshit/${note.id}`, tags: note.data.tags }));
-const homeNotes = promotedNotes(noteRows).slice(0, 3);
-const nowFeed = buildNowFeed({
-  notes: noteRows,
-  sky: latestSky ? { title: latestSky.data.title, date: day(latestSky.data.date), href: `/sky#${latestSky.id}` } : null,
-  nextRace: upcoming,
-  lastRace: latestFinish ?? null,
-  book: nowReading ? { title: nowReading.title, author: nowReading.author, progress: nowReading.progress } : null,
-});
-const date = (value: string | Date) => {
-  const parsed = value instanceof Date ? value : new Date(value);
-  return Number.isFinite(parsed.getTime()) ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(parsed) : null;
-};
-// Tells search engines which Nasser Al Busaidi this site belongs to. Only facts
-// the site already states: name, role, city, and the footer profiles.
+const latestSky = (await getCollection('sky')).sort(newestFirst)[0];
+
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -89,89 +77,139 @@ const structuredData = {
   <body>
     <Header />
     <main id="main-content" tabindex="-1" class="home">
-      <section class="introduction" aria-labelledby="intro-title">
-        <div class="intro-content">
-          <div class="intro-copy">
-            <p class="eyebrow">A personal observatory</p>
-            <h1 id="intro-title">Nasser<br /><span>Al Busaidi<span class="name-stop">.</span></span></h1>
-            <p class="intro-line">I build software, ride bikes, and get curious about the details.</p>
-            <p class="intro-description">Senior software engineer. This is my personal home for side projects and life outside work.</p>
-            <div class="intro-links"><a class="home-button primary" href="#work">Explore projects <span aria-hidden="true">↓</span></a><a class="home-button" href="mailto:nasserbusaidi@gmail.com">Say hello</a></div>
+
+      <section class="band band-ink hero" aria-labelledby="hero-title">
+        <div class="wrap hero-wrap">
+          <p class="hero-eyebrow">Bib 1931 · Muscat, Oman · Swim · Bike · Run</p>
+          <h1 id="hero-title"><span>Nasser</span><span>Al Busaidi</span></h1>
+          <div class="hero-foot">
+            <p class="hero-line">Software engineer by day. On the road to my first full IRONMAN before sunrise.</p>
+            <p class="hero-phase">{phase ? <>Now <strong data-phase-name>{phase.name}</strong> <span data-phase-line>{phase.line}</span></> : <span data-phase-line>Between seasons.</span>}</p>
+          </div>
+          {/* Nine knocks on the sun still open the hidden room. */}
+          <span class="sun-disc" aria-hidden="true" data-sun></span>
+        </div>
+        <svg class="course-line" aria-hidden="true" viewBox="0 0 1200 140" preserveAspectRatio="none" focusable="false">
+          <path d="M0 120 L80 112 L140 84 L200 100 L270 66 L330 92 L400 40 L470 78 L540 58 L610 96 L680 62 L740 104 L820 70 L880 90 L950 48 L1020 86 L1090 74 L1200 108" />
+        </svg>
+      </section>
+
+      <div class="race-tape" aria-hidden="true"><span>Swim 3.8 · Bike 180 · Run 42.2 · Swim 1.9 · Bike 90 · Run 21.1 · Swim 3.8 · Bike 180 · Run 42.2 · Swim 1.9 · Bike 90 · Run 21.1 ·</span></div>
+
+      <section class="band band-paper countdown-band" aria-label="Race countdowns">
+        <ol class="wrap countdowns">
+          {[salalah, oman].map(race => <li class:list={['countdown', `countdown-${race.id}`]}>
+            <span class="countdown-days" data-race-date={race.date}>{daysUntil(race.date, today)}</span>
+            <span class="countdown-label">days to <strong>{race.short}</strong></span>
+            <span class="countdown-meta">{race.role} · {fmt(race.date, { month: 'short', year: 'numeric' })} ({race.dateNote})</span>
+          </li>)}
+        </ol>
+      </section>
+
+      <section class="band band-ink splits-band" aria-label="Training at a glance">
+        <dl class="wrap splits-board">
+          <div><dt>This week</dt><dd>{thisWeek ? enduranceHours(thisWeek) : 0}<small>h</small></dd><dd class="sub">{plannedThisWeek != null ? `of ${plannedThisWeek} h planned` : 'swim · bike · run'}</dd></div>
+          <div><dt>12 weeks</dt><dd>{(block.swim.hours + block.bike.hours + block.run.hours).toFixed(0)}<small>h</small></dd><dd class="sub">swim · bike · run</dd></div>
+          <div><dt>Ridden</dt><dd>{block.bike.km.toFixed(0)}<small>km</small></dd><dd class="sub">in 12 weeks</dd></div>
+          <div><dt>Streak</dt><dd>{streak}<small>wk</small></dd><dd class="sub">in a row, never zero</dd></div>
+        </dl>
+      </section>
+
+      <section id="season" class="band band-paper" aria-labelledby="season-title">
+        <div class="wrap">
+          <div class="section-head"><p class="eyebrow">The season · 52 weeks</p><h2 id="season-title">Road to Oman</h2><a href="/training">The full plan <span aria-hidden="true">→</span></a></div>
+          <SeasonMap today={today} />
+        </div>
+      </section>
+
+      <section id="volume" class="band band-ink" aria-labelledby="volume-title">
+        <div class="wrap">
+          <div class="section-head"><p class="eyebrow">Weekly volume</p><h2 id="volume-title">The work</h2><a href="/training">Every week <span aria-hidden="true">→</span></a></div>
+          <VolumeBars weeks={lastTwelve} today={today} />
+        </div>
+      </section>
+
+      {baseline && <section id="target" class="band band-red target-band" aria-labelledby="target-title">
+        <div class="wrap">
+          <p class="eyebrow">The target · {salalah.short} · {fmt(salalah.date, { month: 'long', year: 'numeric' })}</p>
+          <h2 id="target-title" class="target-big">{salalah.target.total}</h2>
+          <div class="target-sheet">
+            <p class="target-intro">My only 70.3 so far: {baseline.name}, {fmt(baseline.date, { month: 'long', year: 'numeric' })}, <strong>{baseline.total}</strong>. Salalah has no wetsuit, and the run is where the time is.</p>
+            <table>
+              <thead><tr><th scope="col">Leg</th><th scope="col">{baseline.name}</th><th scope="col">Salalah</th></tr></thead>
+              <tbody>{targetRows.map(row => <tr><th scope="row">{row.leg}</th><td>{row.then ?? '—'}</td><td>{row.target}</td></tr>)}</tbody>
+              <tfoot><tr><th scope="row">Total</th><td>{baseline.total}</td><td>{salalah.target.total}</td></tr></tfoot>
+            </table>
           </div>
         </div>
-        <Orrery {...orrery}>
-          <Picture src={Earth} alt="" formats={['avif', 'webp']} fallbackFormat="webp" widths={[400, 640, 960, 1254]} sizes="(max-width: 900px) 61vw, min(44vw, 760px)" quality={75} loading="eager" fetchpriority="high" />
-          <span class="muscat-pin" aria-hidden="true"></span><span class="muscat-label" aria-hidden="true">Muscat</span>
-          <figcaption slot="caption"><span class="eyebrow">Home base</span><span>Muscat, Oman</span><small>This site as a solar system. Planet, ring, and sun textures by <a href="https://www.solarsystemscope.com/textures/" rel="noopener">Solar System Scope</a>, CC BY 4.0, based on NASA imagery.</small></figcaption>
-        </Orrery>
+      </section>}
+
+      <section id="results" class="band band-paper" aria-labelledby="results-title">
+        <div class="wrap">
+          <div class="section-head"><p class="eyebrow">Results</p><h2 id="results-title">Finish lines</h2><a href="/races">Every split <span aria-hidden="true">→</span></a></div>
+          <ol class="results-sheet">{races.slice(0, 5).map(race => <li>
+            <time datetime={race.date}>{fmt(race.date)}</time>
+            <div class="result-main"><strong>{race.name}</strong><span>{race.kind}</span>{race.splits.length > 1 && <RaceSplitBar splits={race.splits} />}</div>
+            <span class:list={['result-time', { muted: race.status !== 'finished' }]}>{race.status === 'finished' ? race.total ?? 'Finished' : raceStatus[race.status]}</span>
+          </li>)}</ol>
+        </div>
       </section>
-      <div class="home-content">
-        {nowFeed.length > 0 && <aside class="now-feed" aria-labelledby="now-title">
-          <div class="now-heading"><p class="eyebrow" id="now-title">In orbit now</p><p>The newest thing in each part of the site.</p></div>
-          <ul>{nowFeed.map(item => <li><a href={item.href}>
-            <PlanetMark body={item.body} size="small" />
-            <span class="now-section eyebrow">{item.section}</span>
-            <strong>{item.title}</strong>
-            <span class="now-meta">{item.date ? date(item.date) : item.detail}</span>
-          </a></li>)}</ul>
-        </aside>}
 
-        <section id="work" class="planet-section" aria-labelledby="work-title">
-          <PlanetHeading body="earth" label="Earth · Projects" title="Things I have built" id="work-title" href="/builds" link={`All ${builds.builds.length} projects`} />
-          <article id="rihla" class="rihla-showcase" aria-labelledby="rihla-title">
-            <div class="rihla-copy">
-              <div class="project-topline"><span class="eyebrow">Software × everyday life</span><span class="project-badge">Shipped</span></div>
-              <h3 id="rihla-title">{rihla?.name ?? 'Rihla'}</h3>
-              <p class="project-deck">For the plans you make together.</p>
-              <p class="project-description">Groups, events, and shared expenses in one app. Built to work offline, and to settle up with fewer transfers.</p>
-            </div>
-            <ProjectPreview project="rihla" variant="showcase" />
-            <div class="rihla-actions">
-              <div class="project-store-links">{rihla?.stores?.map(store => <a class="home-button" href={store.url}>{store.label} <span aria-hidden="true">↗</span></a>)}</div>
-              <div class="project-bottom"><span>{rihla?.stack.join(' · ')}</span>{rihla?.repo && <a href={rihla.repo}>Source <span aria-hidden="true">↗</span></a>}</div>
-            </div>
-          </article>
-          {einstein && <article class="einstein-card" aria-labelledby="home-einstein">
-            <ProjectPreview project={einstein.slug} variant="card" />
-            <div class="einstein-copy">
-              <p class="eyebrow">An experiment in physics</p><h3 id="home-einstein">{einstein.name}</h3>
-              <p class="project-description">Plan a trip near the speed of light and see how differently time passes.</p>
-              <div class="project-bottom"><span>{einstein.stack.join(' · ')}</span><a href={einstein.url ?? einstein.repo ?? '/builds'}>Try the demo <span aria-hidden="true">↗</span></a></div>
-            </div>
-          </article>}
-          <article class="fow-card" aria-labelledby="home-fow">
-            <a class="fow-card-art" href="/fogofwar" tabindex="-1" aria-hidden="true"><Picture src={FowShip} alt="" formats={['webp']} widths={[700, 1200]} sizes="(max-width: 900px) 100vw, 55vw" /></a>
-            <div class="fow-card-copy">
-              <div class="project-topline"><span class="eyebrow">Game · in development</span><span class="project-badge">Unity</span></div>
-              <h3 id="home-fow">Fog of War</h3>
-              <p class="project-description">A torch-ship pilot in a true-scale solar system, on today's date. Take the job, plot the burn, watch the tank, and fight off the raiders who want your hold.</p>
-              <div class="project-bottom"><span>Unity · C# · Blender</span><a href="/fogofwar">See the workshop <span aria-hidden="true">→</span></a></div>
-            </div>
-          </article>
-        </section>
+      <section id="aid" class="band band-ink" aria-labelledby="aid-title">
+        <div class="wrap">
+          <div class="section-head"><p class="eyebrow">Off the bike</p><h2 id="aid-title">Aid stations</h2></div>
+          <div class="aid-grid">
+            <article class="aid aid-projects">
+              <p class="aid-km">Projects</p>
+              <h3><a href={rihla?.stores?.[0]?.url ?? '/builds'}>{rihla?.name ?? 'Rihla'}</a></h3>
+              <p>Groups, events and shared expenses in one app. Works offline, settles up with fewer transfers. {rihla?.label}.</p>
+              {einstein && <p class="aid-also"><a href={einstein.url ?? einstein.repo ?? '/builds'}>{einstein.name} ↗</a></p>}
+              <a class="aid-more" href="/builds">All {builds.builds.length} projects <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="aid aid-fow">
+              <a class="aid-art" href="/fogofwar" tabindex="-1" aria-hidden="true"><Picture src={FowShip} alt="" formats={['webp']} widths={[500, 900]} sizes="(max-width: 900px) 100vw, 30vw" /></a>
+              <p class="aid-km">Game · in development</p>
+              <h3><a href="/fogofwar">Fog of War</a></h3>
+              <p>A torch-ship pilot in a true-scale solar system. Unity, C#, Blender.</p>
+            </article>
+            {notes.length > 0 && <article class="aid aid-notes">
+              <p class="aid-km">Notes</p>
+              <ul>{notes.map(note => <li><a href={`/stupidshit/${note.id}`}><strong>{note.data.title}</strong><time datetime={note.data.date.toISOString().slice(0, 10)}>{fmt(note.data.date.toISOString())}</time></a></li>)}</ul>
+              <a class="aid-more" href="/stupidshit">All notes <span aria-hidden="true">→</span></a>
+            </article>}
+            <article class="aid aid-reading">
+              <p class="aid-km">Reading</p>
+              {nowReading && <h3><a href="/reading">{nowReading.title}</a></h3>}
+              {nowReading && <p>{nowReading.author}{nowReading.format && ` · ${nowReading.format.toLowerCase()}`}. Long rides need long books.</p>}
+              <a class="aid-more" href="/reading">The shelf <span aria-hidden="true">→</span></a>
+            </article>
+          </div>
+        </div>
+      </section>
 
-        <section id="races" class="planet-section" aria-labelledby="races-title">
-          <PlanetHeading body="mars" label="Mars · Races" title="Swim, bike, run" id="races-title" href="/races" link="All races" />
-          <RaceCard />
-        </section>
-
-        {homeNotes.length > 0 && <section id="notes" class="planet-section" aria-labelledby="notes-title">
-          <PlanetHeading body="notes" label="Asteroid belt · Notes" title="Small things, written down" id="notes-title" href="/stupidshit" link="All notes" />
-          <ul class="home-notes">{homeNotes.map(note => <li><a href={note.href}>
-            <time datetime={note.date}>{date(note.date)}</time><strong>{note.title}</strong><span>{note.summary}</span>
-          </a></li>)}</ul>
-        </section>}
-
-        <section id="reading" class="planet-section" aria-labelledby="reading-title">
-          <PlanetHeading body="saturn" label="Saturn · Reading" title="On the shelf" id="reading-title" href="/reading" link="Reading list" />
-          <p class="shelf-intro">What I’m reading now, then the most recent finishes.</p>
-          <ShelfSpines /><ReadingSource />
-          <WorldsCard />
-        </section>
-        {latestSky ? <SkyClosing photo={latestSky} />
-          : <div class="closing-note"><p>Something here sparked a thought?</p><a class="home-button primary" href="mailto:nasserbusaidi@gmail.com">Say hello <span aria-hidden="true">→</span></a></div>}
-      </div>
+      <div class="wrap closing-wrap">{latestSky ? <SkyClosing photo={latestSky} />
+        : <div class="closing-note"><p>Something here sparked a thought?</p><a class="home-button primary" href="mailto:nasserbusaidi@gmail.com">Say hello <span aria-hidden="true">→</span></a></div>}</div>
     </main>
     <Footer />
+    <script>
+      import season from '../data/season.json';
+      import { daysUntil, phaseOn } from '../lib/training.mjs';
+      import { knocker } from '../lib/pluto.mjs';
+      import { enterRoom } from '../scripts/pluto/warp';
+
+      // Build-time numbers go stale between deploys; recompute against Muscat's today.
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Muscat' }).format(new Date());
+      document.querySelectorAll<HTMLElement>('[data-race-date]').forEach(element => {
+        element.textContent = String(daysUntil(element.dataset.raceDate!, today));
+      });
+      const phase = phaseOn(season.phases, today);
+      const name = document.querySelector('[data-phase-name]');
+      const line = document.querySelector('[data-phase-line]');
+      if (phase && name && line) { name.textContent = phase.name; line.textContent = phase.line; }
+
+      const sun = document.querySelector<HTMLElement>('[data-sun]');
+      const knocks = knocker();
+      sun?.addEventListener('click', () => { if (knocks.knock(performance.now())) enterRoom('sun'); });
+    </script>
   </body>
 </html>

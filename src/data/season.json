@@ -1,0 +1,381 @@
+{
+	"note": "The plan for the 2027 season, as published to intervals.icu on 7 December 2026. Planned hours are swim + bike + run; lifting sits on top. Race dates are assumed until IRONMAN publishes them.",
+	"start": "2026-12-07",
+	"end": "2027-12-04",
+	"races": [
+		{
+			"id": "salalah",
+			"name": "IRONMAN 70.3 Salalah",
+			"short": "Salalah 70.3",
+			"date": "2027-10-23",
+			"dateNote": "assumed, late October",
+			"distance": "1.9 km swim · 90 km bike · 21.1 km run",
+			"role": "The rehearsal",
+			"target": {
+				"total": "sub 6:00",
+				"splits": [
+					{
+						"leg": "Swim",
+						"time": "38–40"
+					},
+					{
+						"leg": "T1 + T2",
+						"time": "~10"
+					},
+					{
+						"leg": "Bike",
+						"time": "~2:50"
+					},
+					{
+						"leg": "Run",
+						"time": "2:05–2:10"
+					}
+				]
+			}
+		},
+		{
+			"id": "oman",
+			"name": "IRONMAN Oman",
+			"short": "IRONMAN Oman",
+			"date": "2027-12-04",
+			"dateNote": "assumed, date not yet announced",
+			"distance": "3.8 km swim · 180 km bike · 42.2 km run",
+			"role": "The A race",
+			"target": {
+				"total": "Finish",
+				"splits": []
+			}
+		}
+	],
+	"phases": [
+		{
+			"id": "habit",
+			"name": "Run habit",
+			"start": "2026-12-07",
+			"end": "2027-01-03",
+			"line": "Make the midweek runs actually happen."
+		},
+		{
+			"id": "foundation",
+			"name": "Foundation",
+			"start": "2027-01-04",
+			"end": "2027-02-07",
+			"line": "Threshold on the bike, the run back to 50 minutes."
+		},
+		{
+			"id": "ramadan",
+			"name": "Ramadan hold",
+			"start": "2027-02-08",
+			"end": "2027-03-14",
+			"line": "Fasting month. Hold the fitness, don't chase it."
+		},
+		{
+			"id": "base",
+			"name": "Base",
+			"start": "2027-03-15",
+			"end": "2027-05-23",
+			"line": "Long rides to 130 km, long runs to two hours."
+		},
+		{
+			"id": "summer",
+			"name": "Summer base",
+			"start": "2027-05-24",
+			"end": "2027-08-01",
+			"line": "Muscat summer. Indoors when it has to be."
+		},
+		{
+			"id": "gate",
+			"name": "Go / no-go",
+			"start": "2027-08-02",
+			"end": "2027-08-15",
+			"line": "Tests decide the full."
+		},
+		{
+			"id": "build",
+			"name": "Build",
+			"start": "2027-08-16",
+			"end": "2027-10-10",
+			"line": "Race-specific: bricks, 160 and 180 km rides."
+		},
+		{
+			"id": "salalah",
+			"name": "Sharpen + Salalah",
+			"start": "2027-10-11",
+			"end": "2027-10-24",
+			"line": "Race the 70.3."
+		},
+		{
+			"id": "peak",
+			"name": "Ironman peak",
+			"start": "2027-10-25",
+			"end": "2027-11-14",
+			"line": "The 180 km rehearsal and the final check."
+		},
+		{
+			"id": "taper",
+			"name": "Taper",
+			"start": "2027-11-15",
+			"end": "2027-12-04",
+			"line": "Less, sharper, then 226 km."
+		}
+	],
+	"gates": [
+		{
+			"date": "2027-02-07",
+			"name": "G1",
+			"line": "400 m continuous swim, 50 min pain-free run"
+		},
+		{
+			"date": "2027-08-15",
+			"name": "Go / no-go",
+			"line": "Is the full still on?"
+		},
+		{
+			"date": "2027-11-14",
+			"name": "Final check",
+			"line": "3 hour run-walk"
+		}
+	],
+	"plan": [
+		{
+			"week": "2027-01-04",
+			"type": "load",
+			"hours": 8.6
+		},
+		{
+			"week": "2027-01-11",
+			"type": "load",
+			"hours": 9.6
+		},
+		{
+			"week": "2027-01-18",
+			"type": "event",
+			"hours": 10.4
+		},
+		{
+			"week": "2027-01-25",
+			"type": "recovery",
+			"hours": 7.7
+		},
+		{
+			"week": "2027-02-01",
+			"type": "test",
+			"hours": 9.1
+		},
+		{
+			"week": "2027-02-08",
+			"type": "hold",
+			"hours": 7.7
+		},
+		{
+			"week": "2027-02-15",
+			"type": "hold",
+			"hours": 7.9
+		},
+		{
+			"week": "2027-02-22",
+			"type": "hold",
+			"hours": 8.0
+		},
+		{
+			"week": "2027-03-01",
+			"type": "hold",
+			"hours": 7.8
+		},
+		{
+			"week": "2027-03-08",
+			"type": "hold",
+			"hours": 8.0
+		},
+		{
+			"week": "2027-03-15",
+			"type": "load",
+			"hours": 10.7
+		},
+		{
+			"week": "2027-03-22",
+			"type": "load",
+			"hours": 11.7
+		},
+		{
+			"week": "2027-03-29",
+			"type": "load",
+			"hours": 12.1
+		},
+		{
+			"week": "2027-04-05",
+			"type": "recovery",
+			"hours": 9.4
+		},
+		{
+			"week": "2027-04-12",
+			"type": "load",
+			"hours": 11.7
+		},
+		{
+			"week": "2027-04-19",
+			"type": "load",
+			"hours": 11.9
+		},
+		{
+			"week": "2027-04-26",
+			"type": "load",
+			"hours": 12.2
+		},
+		{
+			"week": "2027-05-03",
+			"type": "recovery",
+			"hours": 9.7
+		},
+		{
+			"week": "2027-05-10",
+			"type": "load",
+			"hours": 12.2
+		},
+		{
+			"week": "2027-05-17",
+			"type": "test",
+			"hours": 9.0
+		},
+		{
+			"week": "2027-05-24",
+			"type": "load",
+			"hours": 11.9
+		},
+		{
+			"week": "2027-05-31",
+			"type": "load",
+			"hours": 12.0
+		},
+		{
+			"week": "2027-06-07",
+			"type": "load",
+			"hours": 12.1
+		},
+		{
+			"week": "2027-06-14",
+			"type": "recovery",
+			"hours": 9.8
+		},
+		{
+			"week": "2027-06-21",
+			"type": "load",
+			"hours": 12.0
+		},
+		{
+			"week": "2027-06-28",
+			"type": "load",
+			"hours": 12.0
+		},
+		{
+			"week": "2027-07-05",
+			"type": "load",
+			"hours": 12.1
+		},
+		{
+			"week": "2027-07-12",
+			"type": "recovery",
+			"hours": 9.8
+		},
+		{
+			"week": "2027-07-19",
+			"type": "load",
+			"hours": 12.2
+		},
+		{
+			"week": "2027-07-26",
+			"type": "load",
+			"hours": 11.9
+		},
+		{
+			"week": "2027-08-02",
+			"type": "test",
+			"hours": 8.9
+		},
+		{
+			"week": "2027-08-09",
+			"type": "recovery",
+			"hours": 9.7
+		},
+		{
+			"week": "2027-08-16",
+			"type": "load",
+			"hours": 12.1
+		},
+		{
+			"week": "2027-08-23",
+			"type": "load",
+			"hours": 12.1
+		},
+		{
+			"week": "2027-08-30",
+			"type": "peak",
+			"hours": 13.6
+		},
+		{
+			"week": "2027-09-06",
+			"type": "recovery",
+			"hours": 9.4
+		},
+		{
+			"week": "2027-09-13",
+			"type": "load",
+			"hours": 12.1
+		},
+		{
+			"week": "2027-09-20",
+			"type": "load",
+			"hours": 11.6
+		},
+		{
+			"week": "2027-09-27",
+			"type": "peak",
+			"hours": 14.2
+		},
+		{
+			"week": "2027-10-04",
+			"type": "recovery",
+			"hours": 9.3
+		},
+		{
+			"week": "2027-10-11",
+			"type": "sharpen",
+			"hours": 10.7
+		},
+		{
+			"week": "2027-10-18",
+			"type": "race",
+			"hours": 2.8
+		},
+		{
+			"week": "2027-10-25",
+			"type": "recovery",
+			"hours": 8.5
+		},
+		{
+			"week": "2027-11-01",
+			"type": "peak",
+			"hours": 12.3
+		},
+		{
+			"week": "2027-11-08",
+			"type": "peak",
+			"hours": 9.8
+		},
+		{
+			"week": "2027-11-15",
+			"type": "taper",
+			"hours": 10.8
+		},
+		{
+			"week": "2027-11-22",
+			"type": "taper",
+			"hours": 8.6
+		},
+		{
+			"week": "2027-11-29",
+			"type": "race",
+			"hours": 2.8
+		}
+	]
+}
