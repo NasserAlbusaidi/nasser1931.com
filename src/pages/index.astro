@@ -1,73 +1,62 @@
 ---
 import { Picture } from 'astro:assets';
-import Earth from '../assets/earth-arabia.png';
-import FowShip from '../assets/fogofwar/side-strike.png';
-import ProjectPreview from '../components/ProjectPreview.astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import ReadingSource from '../components/ReadingSource.astro';
-import ShelfSpines from '../components/ShelfSpines.astro';
-import RaceCard from '../components/RaceCard.astro';
-import WorldsCard from '../components/WorldsCard.astro';
-import SkyClosing from '../components/SkyClosing.astro';
-import Orrery from '../components/Orrery.astro';
-import PlanetHeading from '../components/PlanetHeading.astro';
-import PlanetMark from '../components/PlanetMark.astro';
 import { getCollection } from 'astro:content';
 import reading from '../data/reading.json';
-import nextRace from '../data/next-race.json';
-import { races } from '../lib/races';
-import { buildOrrery, latestDate } from '../lib/orrery';
-import { buildReadingSeries } from '../lib/reading-series.mjs';
-import { newestFirst } from '../lib/sky.mjs';
-import { buildNowFeed, promotedNotes } from '../lib/now-feed.mjs';
+import season from '../data/season.json';
+import training from '../data/training.json';
 import builds from '../data/builds.json';
+import { races, pace, transitions } from '../lib/races';
+import { calendarWeeks, bikeIntensity, hm, SPORTS } from '../lib/training.mjs';
+import { newestFirst, captureLine } from '../lib/sky.mjs';
+import { promotedNotes } from '../lib/now-feed.mjs';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import '../styles/home.css';
 
-const allBooks = [...reading.currently_reading, ...reading.finished]
-  .filter((book, index, all) => all.findIndex(other => other.title === book.title && other.author === book.author) === index);
-const upcoming = (nextRace as { race: { date: string; name: string } | null }).race;
-const latestFinish = races.find(race => race.status === 'finished');
-const skyPhotos = (await getCollection('sky')).sort(newestFirst);
-const latestSky = skyPhotos[0];
-const rihla = builds.builds.find(build => build.slug === 'rihla');
-const einstein = builds.builds.find(build => build.slug === 'einsteins-travel-bureau');
-// The solar system: each section's size and speed come from the data it already shows.
-const day = (value: Date) => value.toISOString().slice(0, 10);
+type SeasonRace = (typeof season.races)[number];
+const [aRace, bRace] = ['A', 'B'].map(p => season.races.find(r => r.priority === p)) as (SeasonRace | undefined)[];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const gun = (race: SeasonRace) => `${race.date}T${race.start ?? '06:30'}:00+04:00`;
+const raceDate = (race: SeasonRace) => {
+  const [y, m, d] = race.date.split('-');
+  return `${d}.${m}.${y}${race.confirmed ? '' : ' (TBC)'}`;
+};
+const now = Date.now();
+const daysTo = (race?: SeasonRace) => race ? Math.max(0, Math.floor((Date.parse(gun(race)) - now) / 86400000)) : 0;
+const legKm = (aRace?.legs ?? []).reduce((sum, leg) => sum + leg.km, 0);
+
+// Training: completed sessions, then planned ones, from intervals.icu via scripts/sync-training.mjs.
+type Session = { date: string; sport: string; minutes: number; load: number; if: number | null; done: boolean };
+const sessions = training.sessions as Session[];
+const weeks = calendarWeeks(sessions, training.from, training.to);
+const maxWeek = Math.max(1, ...weeks.map(w => w.total));
+const doneWeeks = weeks.filter(w => w.done).slice(-4);
+const avgHours = doneWeeks.length ? doneWeeks.reduce((s, w) => s + w.total, 0) / doneWeeks.length / 60 : 0;
+const intensity = bikeIntensity(sessions);
+const SPORT_NAME: Record<string, string> = { swim: 'Swim', bike: 'Bike', run: 'Run', strength: 'Strength' };
+const shortDate = (iso: string) => { const [, m, d] = iso.split('-'); return `${Number(d)} ${MONTHS[Number(m) - 1]}`; };
+const fromLabel = shortDate(training.from);
+
+const builtCount = builds.builds.length;
+const featured = ['rihla', 'einsteins-travel-bureau'].map(slug => builds.builds.find(b => b.slug === slug)).filter(b => !!b);
+
 const notes = await getCollection('stupidshit');
-const readingTrack = buildReadingSeries(reading).filter(track => track.finishedCount + track.currentCount > 0).sort((a, b) => b.currentCount - a.currentCount)[0];
-const inProgress = (track: NonNullable<typeof readingTrack>) => track.books.filter(book => book.status === 'current')
-  .reduce((sum, book) => sum + (reading.currently_reading.find(item => item.title === book.matchedTitle)?.progress ?? 0) / 100, 0);
-const nowReading = reading.currently_reading[0];
-const orrery = buildOrrery({
-  projects: { count: builds.builds.length, changed: builds.updated, moons: [rihla, einstein].filter(build => !!build).map(build => ({ name: build.name, note: build.label })) },
-  races: races.map(({ name, date, status }) => ({ name, date, status })),
-  notes: { count: notes.length, changed: latestDate(notes.map(note => day(note.data.date))) },
-  reading: {
-    count: allBooks.length,
-    changed: latestDate(reading.finished.map(book => book.finished)),
-    current: nowReading ? { title: nowReading.title, progress: nowReading.progress } : null,
-    series: readingTrack ? { name: readingTrack.name, total: readingTrack.total, done: readingTrack.finishedCount + inProgress(readingTrack) } : null,
-  },
-  sky: { count: skyPhotos.length, changed: latestSky ? day(latestSky.data.date) : null, latestTitle: latestSky?.data.title ?? null },
-});
+const day = (value: Date) => value.toISOString().slice(0, 10);
 const noteRows = notes.map(note => ({ title: note.data.title, summary: note.data.summary, date: day(note.data.date), href: `/stupidshit/${note.id}`, tags: note.data.tags }));
 const homeNotes = promotedNotes(noteRows).slice(0, 3);
-const nowFeed = buildNowFeed({
-  notes: noteRows,
-  sky: latestSky ? { title: latestSky.data.title, date: day(latestSky.data.date), href: `/sky#${latestSky.id}` } : null,
-  nextRace: upcoming,
-  lastRace: latestFinish ?? null,
-  book: nowReading ? { title: nowReading.title, author: nowReading.author, progress: nowReading.progress } : null,
-});
-const date = (value: string | Date) => {
-  const parsed = value instanceof Date ? value : new Date(value);
-  return Number.isFinite(parsed.getTime()) ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(parsed) : null;
-};
-// Tells search engines which Nasser Al Busaidi this site belongs to. Only facts
-// the site already states: name, role, city, and the footer profiles.
+
+const year = new Date().getFullYear();
+const finishedThisYear = reading.finished.filter(book => (book.finished ?? '').startsWith(String(year))).length;
+const nowReading = reading.currently_reading[0];
+
+const skyPhotos = (await getCollection('sky')).sort(newestFirst);
+const latestSky = skyPhotos[0];
+
+const longDate = (iso: string) => { const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; };
+const split = (race: (typeof races)[number], leg: string) => race.splits.find(s => s.leg.toLowerCase() === leg)?.time ?? '';
+
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -88,90 +77,184 @@ const structuredData = {
   </head>
   <body>
     <Header />
-    <main id="main-content" tabindex="-1" class="home">
-      <section class="introduction" aria-labelledby="intro-title">
-        <div class="intro-content">
-          <div class="intro-copy">
-            <p class="eyebrow">A personal observatory</p>
-            <h1 id="intro-title">Nasser<br /><span>Al Busaidi<span class="name-stop">.</span></span></h1>
-            <p class="intro-line">I build software, ride bikes, and get curious about the details.</p>
-            <p class="intro-description">Senior software engineer. This is my personal home for side projects and life outside work.</p>
-            <div class="intro-links"><a class="home-button primary" href="#work">Explore projects <span aria-hidden="true">↓</span></a><a class="home-button" href="mailto:nasserbusaidi@gmail.com">Say hello</a></div>
+    <main id="main-content" tabindex="-1" class="poster">
+      {aRace && <section class="hero" aria-labelledby="hero-title" data-a={gun(aRace)} data-b={bRace ? gun(bRace) : ''}>
+        <div class="hero-grid">
+          <p class="hero-days" data-days="a" aria-hidden="true">{daysTo(aRace)}</p>
+          <div class="hero-side">
+            <div>
+              <p class="hero-label">Days to</p>
+              <h1 id="hero-title">{aRace.name}</h1>
+              <p class="hero-meta">{raceDate(aRace)} · {aRace.place}</p>
+              <p class="hero-clock"><span class="sr-only"><span data-days="a">{daysTo(aRace)}</span> days and </span><span data-clock="a">--:--:--</span></p>
+            </div>
+            {bRace && <div class="hero-b">
+              <p class="hero-label">B race</p>
+              <p class="hero-b-row"><strong>{bRace.name}</strong><span class="hero-b-days"><span data-days="b">{daysTo(bRace)}</span><span class="sr-only"> days</span></span></p>
+              <p class="hero-meta">{raceDate(bRace)} · {bRace.place}</p>
+            </div>}
+            <p class="hero-who">Software engineer in Muscat. I build software, ride bikes, and race triathlon.</p>
           </div>
         </div>
-        <Orrery {...orrery}>
-          <Picture src={Earth} alt="" formats={['avif', 'webp']} fallbackFormat="webp" widths={[400, 640, 960, 1254]} sizes="(max-width: 900px) 61vw, min(44vw, 760px)" quality={75} loading="eager" fetchpriority="high" />
-          <span class="muscat-pin" aria-hidden="true"></span><span class="muscat-label" aria-hidden="true">Muscat</span>
-          <figcaption slot="caption"><span class="eyebrow">Home base</span><span>Muscat, Oman</span><small>This site as a solar system. Planet, ring, and sun textures by <a href="https://www.solarsystemscope.com/textures/" rel="noopener">Solar System Scope</a>, CC BY 4.0, based on NASA imagery.</small></figcaption>
-        </Orrery>
+        <div class="legs" aria-hidden="true">{aRace.legs.map(leg => <span class:list={['leg', leg.leg.toLowerCase()]} style={`width:${(leg.km / legKm * 100).toFixed(2)}%`}></span>)}</div>
+        <p class="legs-key">{aRace.legs.map(leg => <span class={leg.leg.toLowerCase()}>{leg.leg} {leg.km} km</span>)}<span class="muted">{legKm.toFixed(0)} km, drawn to scale</span></p>
+      </section>}
+
+      {aRace && <section class="season" aria-label="Season">
+        <div class="season-line" data-from={new Date(now).toISOString()} data-to={gun(aRace)}>
+          <span class="season-mark today" style="left:0%"><span>Today</span></span>
+          {bRace && <span class="season-mark b" data-at={gun(bRace)}><span>70.3 Dhofar</span></span>}
+          <span class="season-mark a" style="left:100%"><span>IM Oman</span></span>
+        </div>
+      </section>}
+
+      <section id="training" class="block" aria-labelledby="training-title">
+        <div class="block-head">
+          <h2 id="training-title">Training</h2>
+          <ul class="key" aria-label="Key">
+            {SPORTS.map(s => <li><span class:list={['swatch', s]}></span>{SPORT_NAME[s]}</li>)}
+            <li>Solid: done. Dashed: planned.</li>
+          </ul>
+        </div>
+        <div class="cal-scroll">
+          <table class="cal">
+            <caption class="sr-only">Training sessions by week, duration and training load</caption>
+            <thead><tr><th scope="col">Week</th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th><th scope="col">Sun</th><th scope="col" class="num">Hours</th></tr></thead>
+            <tbody>{weeks.map(week => <tr class:list={{ planned: week.planned }}>
+              <th scope="row">{shortDate(week.start)}</th>
+              {week.days.map(d => <td data-date={d.date}>
+                <span class="cal-day">{Number(d.date.slice(8))}</span>
+                {d.sessions.map(s => <span class:list={['chip', s.sport, { plan: !s.done }]}><span class="sr-only">{SPORT_NAME[s.sport]} {s.done ? '' : '(planned) '}</span><span>{hm(s.minutes)}</span><span>{s.load}</span></span>)}
+              </td>)}
+              <td class="num"><strong>{(week.total / 60).toFixed(1)}</strong><span>{week.load} load</span></td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+        <p class="source">Chips show duration and training load. From intervals.icu, updated {longDate(training.updated)}.</p>
       </section>
-      <div class="home-content">
-        {nowFeed.length > 0 && <aside class="now-feed" aria-labelledby="now-title">
-          <div class="now-heading"><p class="eyebrow" id="now-title">In orbit now</p><p>The newest thing in each part of the site.</p></div>
-          <ul>{nowFeed.map(item => <li><a href={item.href}>
-            <PlanetMark body={item.body} size="small" />
-            <span class="now-section eyebrow">{item.section}</span>
-            <strong>{item.title}</strong>
-            <span class="now-meta">{item.date ? date(item.date) : item.detail}</span>
-          </a></li>)}</ul>
-        </aside>}
 
-        <section id="work" class="planet-section" aria-labelledby="work-title">
-          <PlanetHeading body="earth" label="Earth · Projects" title="Things I have built" id="work-title" href="/builds" link={`All ${builds.builds.length} projects`} />
-          <article id="rihla" class="rihla-showcase" aria-labelledby="rihla-title">
-            <div class="rihla-copy">
-              <div class="project-topline"><span class="eyebrow">Software × everyday life</span><span class="project-badge">Shipped</span></div>
-              <h3 id="rihla-title">{rihla?.name ?? 'Rihla'}</h3>
-              <p class="project-deck">For the plans you make together.</p>
-              <p class="project-description">Groups, events, and shared expenses in one app. Built to work offline, and to settle up with fewer transfers.</p>
-            </div>
-            <ProjectPreview project="rihla" variant="showcase" />
-            <div class="rihla-actions">
-              <div class="project-store-links">{rihla?.stores?.map(store => <a class="home-button" href={store.url}>{store.label} <span aria-hidden="true">↗</span></a>)}</div>
-              <div class="project-bottom"><span>{rihla?.stack.join(' · ')}</span>{rihla?.repo && <a href={rihla.repo}>Source <span aria-hidden="true">↗</span></a>}</div>
-            </div>
+      <section class="block split" aria-label="Volume and intensity">
+        <div class="volume">
+          <h2>Hours per week</h2>
+          <p class="muted">Average {avgHours.toFixed(1)} h over the last {doneWeeks.length} complete weeks. Faded weeks are planned.</p>
+          <div class="bars">{weeks.map(week => <div class:list={['vbar', { faded: !week.done }]}>
+            <span class="bar-total">{(week.total / 60).toFixed(1)}</span>
+            {[...SPORTS].reverse().map(s => week.minutes[s] > 0 && <span class:list={['seg', s]} style={`height:${(week.minutes[s] / maxWeek * 88).toFixed(1)}%`}></span>)}
+          </div>)}</div>
+          <div class="bar-labels" aria-hidden="true">{weeks.map(week => <span>{shortDate(week.start)}</span>)}</div>
+        </div>
+        <div class="intensity">
+          <h2>Bike intensity</h2>
+          <p class="muted">Completed rides since {fromLabel}, by intensity factor.</p>
+          <ul>{intensity.bands.map(band => <li class={band.id}>
+            <span class="pct">{Math.round(band.share * 100)}%</span>
+            <span><strong>{band.name}</strong><br />{band.range} · {hm(band.minutes)} h</span>
+          </li>)}</ul>
+        </div>
+      </section>
+
+      <section id="races" class="block dark-band" aria-labelledby="races-title">
+        <div class="block-head"><h2 id="races-title">Races</h2><a href="/races">All races →</a></div>
+        <div class="table-scroll">
+          <table class="results-table">
+            <thead><tr><th scope="col">Date</th><th scope="col">Race</th><th scope="col" class="num">Swim</th><th scope="col" class="num">Bike</th><th scope="col" class="num">Run</th><th scope="col" class="num">Time</th></tr></thead>
+            <tbody>{races.map(race => <tr>
+              <td class="date">{longDate(race.date)}</td>
+              <td><strong>{race.name}</strong><span class="sub">{race.distance}</span></td>
+              <td class="num swim">{split(race, 'swim')}</td>
+              <td class="num bike">{split(race, 'bike')}</td>
+              <td class="num">{split(race, 'run')}</td>
+              <td class="num total">{race.total ?? race.status.toUpperCase()}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="work" class="block" aria-labelledby="work-title">
+        <div class="block-head"><h2 id="work-title">Projects</h2><a href="/builds">All {builtCount} projects →</a></div>
+        <div class="columns">
+          {featured.map(b => <article>
+            <h3>{b.name}</h3>
+            <p class="muted">{b.stack.join(', ')}</p>
+            <p>{b.summary}</p>
+            {b.stores ? <p class="links">{b.stores.map(store => <a href={store.url}>{store.label} ↗</a>)}{b.repo && <a href={b.repo}>Source ↗</a>}</p>
+              : <p class="links">{b.url && <a href={b.url}>Demo ↗</a>}{b.repo && <a href={b.repo}>Source ↗</a>}</p>}
+          </article>)}
+          <article>
+            <h3>Fog of War</h3>
+            <p class="muted">Unity, C#, Blender</p>
+            <p>A torch-ship pilot in a true-scale solar system, on today's date. In development.</p>
+            <p class="links"><a href="/fogofwar">The workshop →</a></p>
           </article>
-          {einstein && <article class="einstein-card" aria-labelledby="home-einstein">
-            <ProjectPreview project={einstein.slug} variant="card" />
-            <div class="einstein-copy">
-              <p class="eyebrow">An experiment in physics</p><h3 id="home-einstein">{einstein.name}</h3>
-              <p class="project-description">Plan a trip near the speed of light and see how differently time passes.</p>
-              <div class="project-bottom"><span>{einstein.stack.join(' · ')}</span><a href={einstein.url ?? einstein.repo ?? '/builds'}>Try the demo <span aria-hidden="true">↗</span></a></div>
-            </div>
-          </article>}
-          <article class="fow-card" aria-labelledby="home-fow">
-            <a class="fow-card-art" href="/fogofwar" tabindex="-1" aria-hidden="true"><Picture src={FowShip} alt="" formats={['webp']} widths={[700, 1200]} sizes="(max-width: 900px) 100vw, 55vw" /></a>
-            <div class="fow-card-copy">
-              <div class="project-topline"><span class="eyebrow">Game · in development</span><span class="project-badge">Unity</span></div>
-              <h3 id="home-fow">Fog of War</h3>
-              <p class="project-description">A torch-ship pilot in a true-scale solar system, on today's date. Take the job, plot the burn, watch the tank, and fight off the raiders who want your hold.</p>
-              <div class="project-bottom"><span>Unity · C# · Blender</span><a href="/fogofwar">See the workshop <span aria-hidden="true">→</span></a></div>
-            </div>
-          </article>
-        </section>
+        </div>
+      </section>
 
-        <section id="races" class="planet-section" aria-labelledby="races-title">
-          <PlanetHeading body="mars" label="Mars · Races" title="Swim, bike, run" id="races-title" href="/races" link="All races" />
-          <RaceCard />
-        </section>
-
-        {homeNotes.length > 0 && <section id="notes" class="planet-section" aria-labelledby="notes-title">
-          <PlanetHeading body="notes" label="Asteroid belt · Notes" title="Small things, written down" id="notes-title" href="/stupidshit" link="All notes" />
-          <ul class="home-notes">{homeNotes.map(note => <li><a href={note.href}>
-            <time datetime={note.date}>{date(note.date)}</time><strong>{note.title}</strong><span>{note.summary}</span>
-          </a></li>)}</ul>
-        </section>}
-
-        <section id="reading" class="planet-section" aria-labelledby="reading-title">
-          <PlanetHeading body="saturn" label="Saturn · Reading" title="On the shelf" id="reading-title" href="/reading" link="Reading list" />
-          <p class="shelf-intro">What I’m reading now, then the most recent finishes.</p>
-          <ShelfSpines /><ReadingSource />
-          <WorldsCard />
-        </section>
-        {latestSky ? <SkyClosing photo={latestSky} />
-          : <div class="closing-note"><p>Something here sparked a thought?</p><a class="home-button primary" href="mailto:nasserbusaidi@gmail.com">Say hello <span aria-hidden="true">→</span></a></div>}
-      </div>
+      <section class="block columns-3" aria-label="Notes, reading and sky">
+        <div id="notes">
+          <h2>Notes</h2>
+          <ul class="list">{homeNotes.map(note => <li><a href={note.href}>{note.title}</a></li>)}</ul>
+          <p class="links"><a href="/stupidshit">All notes →</a></p>
+        </div>
+        <div id="reading">
+          <h2>Reading</h2>
+          <p class="big">{finishedThisYear}</p>
+          <p>books finished in {year}, {reading.finished.length} in total.{nowReading && <> Now reading <em>{nowReading.title}</em>.</>}</p>
+          <p class="links"><a href="/reading">Reading list →</a></p>
+        </div>
+        {latestSky && <div id="sky">
+          <h2>Sky</h2>
+          <a href={`/sky#${latestSky.id}`} class="sky-thumb"><Picture src={latestSky.data.photo} alt={latestSky.data.alt} formats={['webp']} fallbackFormat="webp" widths={[480, 800]} sizes="(max-width: 900px) 100vw, 30vw" quality={80} /></a>
+          <p>{latestSky.data.title}{captureLine(latestSky.data) && <><br /><span class="muted">{captureLine(latestSky.data)}</span></>}</p>
+          <p class="links"><a href="/sky">All photos →</a></p>
+        </div>}
+      </section>
     </main>
     <Footer />
+    <script>
+      const hero = document.querySelector<HTMLElement>('.hero');
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const targets = { a: Date.parse(hero?.dataset.a ?? ''), b: Date.parse(hero?.dataset.b ?? '') };
+      const tick = () => {
+        const now = Date.now();
+        for (const key of ['a', 'b'] as const) {
+          const t = targets[key];
+          if (!Number.isFinite(t)) continue;
+          const ms = Math.max(0, t - now);
+          document.querySelectorAll(`[data-days="${key}"]`).forEach(el => { el.textContent = String(Math.floor(ms / 86400000)); });
+          document.querySelectorAll(`[data-clock="${key}"]`).forEach(el => {
+            el.textContent = `${pad(Math.floor(ms / 3600000) % 24)}:${pad(Math.floor(ms / 60000) % 60)}:${pad(Math.floor(ms / 1000) % 60)}`;
+          });
+        }
+      };
+      tick();
+      setInterval(tick, 1000);
+
+      // The season line runs from now to the A race; the B race sits where it falls.
+      const line = document.querySelector<HTMLElement>('.season-line');
+      if (line) {
+        const from = Date.now(), to = Date.parse(line.dataset.to ?? '');
+        line.querySelectorAll<HTMLElement>('[data-at]').forEach(mark => {
+          const at = Date.parse(mark.dataset.at ?? '');
+          mark.style.left = `${Math.min(96, Math.max(4, (at - from) / (to - from) * 100)).toFixed(1)}%`;
+        });
+        for (let i = 1; i < 13; i++) {
+          const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + i);
+          const x = (d.getTime() - from) / (to - from) * 100;
+          if (x > 94) break;
+          const tickEl = document.createElement('span');
+          tickEl.className = d.getMonth() % 3 === 0 ? 'season-tick q' : 'season-tick';
+          tickEl.style.left = `${x.toFixed(1)}%`;
+          tickEl.textContent = d.toLocaleString('en-GB', { month: 'short' });
+          line.append(tickEl);
+        }
+      }
+
+      // Ring today's square in Muscat time (UTC+4, no daylight saving).
+      const today = new Date(Date.now() + 4 * 3600000).toISOString().slice(0, 10);
+      document.querySelectorAll<HTMLElement>('.cal td[data-date]').forEach(cell => {
+        if (cell.dataset.date === today) cell.classList.add('today');
+        else if ((cell.dataset.date ?? '') < today) cell.classList.add('past');
+      });
+    </script>
   </body>
 </html>

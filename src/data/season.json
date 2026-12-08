@@ -1,0 +1,31 @@
+{
+	"note": "Edit by hand. confirmed stays false until the organiser publishes the date; the page then says TBC. 2027 dates follow the 2026 editions (IRONMAN Oman 5 Dec 2026, IRONMAN 70.3 Dhofar 24 Oct 2026). Start times are not published yet.",
+	"races": [
+		{
+			"priority": "A",
+			"name": "IRONMAN Oman",
+			"place": "Muscat",
+			"date": "2027-12-04",
+			"start": "06:30",
+			"confirmed": false,
+			"legs": [
+				{ "leg": "Swim", "km": 3.8 },
+				{ "leg": "Bike", "km": 180 },
+				{ "leg": "Run", "km": 42.2 }
+			]
+		},
+		{
+			"priority": "B",
+			"name": "IRONMAN 70.3 Dhofar",
+			"place": "Salalah",
+			"date": "2027-10-23",
+			"start": "06:30",
+			"confirmed": false,
+			"legs": [
+				{ "leg": "Swim", "km": 1.9 },
+				{ "leg": "Bike", "km": 90 },
+				{ "leg": "Run", "km": 21.1 }
+			]
+		}
+	]
+}

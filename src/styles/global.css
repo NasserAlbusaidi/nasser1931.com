@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Personal observatory — September 2026
-   Orbital imagery, precise labels, spacious type, and readable long-form pages.
+   Race poster — December 2026
+   Swiss typographic poster: white, black, signal red and swim blue,
+   one grotesque, big numerals, hard rules, square corners.
    ============================================================ */
 
 @theme {
-  --font-display: "Outfit Variable", system-ui, sans-serif;
+  --font-display: "Inter Tight Variable", "Helvetica Neue", Arial, sans-serif;
   --font-prose: "Literata Variable", Georgia, "Times New Roman", serif;
-  --font-ui: "Outfit Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
+  --font-ui: "Inter Tight Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Inter Tight Variable", "Helvetica Neue", Arial, sans-serif;
 
-  --color-bg: #EEF1F4;
-  --color-surface: #FFFFFF;
-  --color-ink: #172337;
-  --color-muted: #526077;
-  --color-rule: #CBD3DE;
-  --color-mark: #DCE5EF;
+  --color-bg: #FFFFFF;
+  --color-surface: #F4F4F4;
+  --color-ink: #111111;
+  --color-muted: #555555;
+  --color-rule: #DCDCDC;
+  --color-mark: #111111;
 
   --spacing-2xs: 0.125rem;
   --spacing-xs: 0.25rem;
@@ -34,20 +35,24 @@
 }
 
 /* ============================================================
-   Theme variables — light/dark via html.dark class
+   Theme variables. Light (white paper) is the default; html.dark is the
+   same poster printed white on black. Sport colours are shared by the
+   calendar, the volume bars and the race splits.
    ============================================================ */
 
-:root, html.dark {
-  --bg: #080D16; --surface: #101824; --ink: #EEF2F8; --muted: #A6B3C6;
-  --rule: #293547; --mark: #263449; --on-mark: #EEF2F8; --accent: #E8BD85;
-  --deep: #101C2D; --paper-hover: #172234; --electric: #E8BD85;
-  color-scheme: dark;
-}
-html.light {
-  --bg: #EEF1F4; --surface: #FFFFFF; --ink: #172337; --muted: #526077;
-  --rule: #CBD3DE; --mark: #DCE5EF; --on-mark: #172337; --accent: #8C5827;
-  --deep: #101C2D; --paper-hover: #E5EBF2; --electric: #8C5827;
+:root, html.light {
+  --bg: #FFFFFF; --surface: #F4F4F4; --ink: #111111; --muted: #555555;
+  --rule: #DCDCDC; --mark: #111111; --on-mark: #FFFFFF; --accent: #E03400;
+  --deep: #111111; --paper-hover: #F4F4F4; --electric: #E03400;
+  --swim: #0050FF; --bike: #FF3B00; --run: #111111; --strength: #BDBDBD; --past: #F4F4F4;
   color-scheme: light;
+}
+html.dark {
+  --bg: #0B0B0B; --surface: #171717; --ink: #F2F2F2; --muted: #A8A8A8;
+  --rule: #2C2C2C; --mark: #F2F2F2; --on-mark: #0B0B0B; --accent: #FF5A24;
+  --deep: #171717; --paper-hover: #171717; --electric: #FF5A24;
+  --swim: #3D7BFF; --bike: #FF4A12; --run: #F2F2F2; --strength: #6B6B6B; --past: #141414;
+  color-scheme: dark;
 }
 :root {
   --gutter: 2rem;
@@ -68,8 +73,8 @@ html.light {
 /* One label treatment across every page. */
 .eyebrow, .work-eyebrow, .intro-eyebrow, .interior-eyebrow,
 .section-heading h2, .work-section-heading h2, .interior-section-head h2 {
-  font-family: var(--font-mono); font-size: var(--text-label); font-weight: 400;
-  color: var(--muted); letter-spacing: .08em; text-transform: uppercase; line-height: 1.7;
+  font-family: var(--font-ui); font-size: var(--text-label); font-weight: 600;
+  color: var(--muted); letter-spacing: 0; text-transform: none; line-height: 1.7;
 }
 
 /* ============================================================
@@ -83,6 +88,7 @@ html.light {
 }
 
 html {
+  font-variant-numeric: tabular-nums;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
@@ -121,8 +127,8 @@ body > main { flex: 1 0 auto; }
 h1, h2, h3, h4 {
   font-family: var(--font-display);
   color: var(--ink);
-  font-weight: 400;
-  letter-spacing: -0.035em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   margin: 0;
   text-wrap: balance;
 }
@@ -162,7 +168,7 @@ h3 {
 }
 
 /* Legacy article labels follow the same eyebrow convention. */
-.label { font: 400 var(--text-label)/1.7 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.label { font: 600 var(--text-label)/1.7 var(--font-ui); color: var(--muted); }
 
 p {
   margin: 0 0 1em 0;
@@ -269,8 +275,6 @@ th {
   font-family: var(--font-display);
   font-size: var(--text-label);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--muted);
   text-align: left;
   padding: 0.5em 0.8em;
@@ -461,3 +465,5 @@ button {
     animation-timeline: scroll(self inline);
   }
 }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
