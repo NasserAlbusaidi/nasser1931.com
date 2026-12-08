@@ -18,12 +18,14 @@
     "build": "astro build",
     "test": "node --test",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "sync-training": "node scripts/sync-training.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.4",
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.7.2",
+    "@fontsource-variable/inter-tight": "^5.3.1",
     "@fontsource-variable/literata": "^5.2.8",
     "@fontsource-variable/outfit": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",

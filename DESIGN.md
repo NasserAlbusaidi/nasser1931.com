@@ -1,4 +1,16 @@
-# Personal observatory — nasser1931.com
+# Race poster — nasser1931.com
+
+**Current direction:** Swiss race poster, requested 8 December 2026 (concept F on the design canvas). The space-centric observatory below is the previous direction; its homepage was replaced, and the other pages still carry its layouts under the new tokens.
+
+## Poster rules
+
+- White paper, black ink, signal red accent (#E03400 for text, #FF3B00 for fills), swim blue #0050FF, strength grey. Dark theme is the same poster printed white on black.
+- Inter Tight Variable for everything but long-form prose (Literata). Weights 500 to 900; numerals tabular. Hero numeral clamps from 9.5rem to 28rem.
+- Rules, not boxes: 2px section rules, 6px column rules, square corners. No shadows, gradients, eyebrows in caps, or decorative numbering.
+- Copy is labels and facts. No taglines, slogans, jokes or commentary on the data.
+- The training calendar is a Monday-to-Sunday table: a chip per session with duration and load, solid when done and dashed when planned, today ringed in red, past days grey, week hours on the right. It scrolls sideways inside its own box on phones.
+
+## Previous direction: personal observatory
 
 **Current direction:** Space-centric, requested 20 September 2026. The next local iteration follows the user-supplied `nasser1931.com — Redesign.html` artboards (21 September), translated into responsive Astro pages with real content.
 

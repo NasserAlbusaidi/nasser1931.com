@@ -1,14 +1,14 @@
-<button type="button" id="theme-toggle" aria-label="Switch to light theme" title="Switch to light theme">
+<button type="button" id="theme-toggle" aria-label="Switch to dark theme" title="Switch to dark theme">
   <span class="toggle-dark" aria-hidden="true">Dark</span>
   <span class="toggle-light" aria-hidden="true">Light</span>
 </button>
 <style>
-  #theme-toggle { font: 400 var(--text-label)/1.4 var(--font-ui); background: transparent; color: var(--ink); border: 1px solid var(--rule); border-radius: 2rem; padding: .5rem 1rem; min-height: 44px; min-width: 72px; }
-  #theme-toggle:hover { background: var(--mark); }
-  .toggle-dark { display: none; }
-  .toggle-light { display: inline; }
-  :global(html.light) .toggle-dark { display: inline; }
-  :global(html.light) .toggle-light { display: none; }
+  #theme-toggle { font: 600 var(--text-label)/1.4 var(--font-ui); background: transparent; color: var(--ink); border: 2px solid var(--ink); border-radius: 0; padding: .4rem .9rem; min-height: 44px; min-width: 72px; }
+  #theme-toggle:hover { background: var(--mark); color: var(--on-mark); }
+  .toggle-dark { display: inline; }
+  .toggle-light { display: none; }
+  :global(html.dark) .toggle-dark { display: none; }
+  :global(html.dark) .toggle-light { display: inline; }
 </style>
 <script is:inline>
   (function () {
@@ -16,13 +16,13 @@
     if (!btn) return;
     var root = document.documentElement;
     function label() {
-      var action = root.classList.contains('light') ? 'Switch to dark theme' : 'Switch to light theme';
+      var action = root.classList.contains('dark') ? 'Switch to light theme' : 'Switch to dark theme';
       btn.setAttribute('aria-label', action);
       btn.setAttribute('title', action);
     }
     label();
     btn.addEventListener('click', function () {
-      var theme = root.classList.contains('light') ? 'dark' : 'light';
+      var theme = root.classList.contains('dark') ? 'light' : 'dark';
       root.classList.toggle('dark', theme === 'dark');
       root.classList.toggle('light', theme === 'light');
       root.style.colorScheme = theme;
