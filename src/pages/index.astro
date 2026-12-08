@@ -78,102 +78,117 @@ const structuredData = {
     <Header />
     <main id="main-content" tabindex="-1" class="home">
 
-      <section class="bib-hero" aria-labelledby="hero-title">
-        <div class="bib-copy">
-          <p class="eyebrow">Bib 1931 · Muscat, Oman</p>
-          <h1 id="hero-title">Nasser<br />Al Busaidi</h1>
-          <p class="bib-line">Software engineer by day. On the road to my first full IRONMAN before sunrise.</p>
-          <p class="bib-phase">{phase ? <>Now: <strong data-phase-name>{phase.name}</strong> <span data-phase-line>{phase.line}</span></> : <span data-phase-line>Between seasons.</span>}</p>
-        </div>
-        <div class="bib-sun" aria-hidden="true">
+      <section class="band band-orange hero" aria-labelledby="hero-title">
+        <div class="wrap hero-wrap">
+          <p class="hero-eyebrow">Bib 1931 · Muscat, Oman · Swim · Bike · Run</p>
+          <h1 id="hero-title"><span>Nasser</span><span>Al Busaidi</span></h1>
+          <div class="hero-foot">
+            <p class="hero-line">Software engineer by day. On the road to my first full IRONMAN before sunrise.</p>
+            <p class="hero-phase">{phase ? <>Now <strong data-phase-name>{phase.name}</strong> <span data-phase-line>{phase.line}</span></> : <span data-phase-line>Between seasons.</span>}</p>
+          </div>
           {/* Nine knocks on the sun still open the hidden room. */}
-          <span class="sun-disc" data-sun></span>
-          <svg class="course-line" viewBox="0 0 600 120" preserveAspectRatio="none" focusable="false">
-            <path d="M0 96 L60 92 L95 70 L130 84 L180 60 L225 78 L270 40 L320 66 L360 52 L410 80 L455 58 L500 86 L560 74 L600 90 L600 120 L0 120 Z" />
-          </svg>
+          <span class="sun-disc" aria-hidden="true" data-sun></span>
         </div>
-        <ol class="countdowns" aria-label="Race countdowns">
+        <svg class="course-line" aria-hidden="true" viewBox="0 0 1200 140" preserveAspectRatio="none" focusable="false">
+          <path d="M0 120 L80 112 L140 84 L200 100 L270 66 L330 92 L400 40 L470 78 L540 58 L610 96 L680 62 L740 104 L820 70 L880 90 L950 48 L1020 86 L1090 74 L1200 108 L1200 140 L0 140 Z" />
+        </svg>
+      </section>
+
+      <div class="race-tape" aria-hidden="true"><span>Swim 3.8 · Bike 180 · Run 42.2 · Swim 1.9 · Bike 90 · Run 21.1 · Swim 3.8 · Bike 180 · Run 42.2 · Swim 1.9 · Bike 90 · Run 21.1 ·</span></div>
+
+      <section class="band band-ink countdown-band" aria-label="Race countdowns">
+        <ol class="wrap countdowns">
           {[salalah, oman].map(race => <li class:list={['countdown', `countdown-${race.id}`]}>
             <span class="countdown-days" data-race-date={race.date}>{daysUntil(race.date, today)}</span>
-            <span class="countdown-unit">days to</span>
-            <strong>{race.short}</strong>
-            <span class="countdown-meta">{race.role} · {fmt(race.date, { month: 'short', year: 'numeric' })}<span class="countdown-note"> ({race.dateNote})</span></span>
+            <span class="countdown-label">days to <strong>{race.short}</strong></span>
+            <span class="countdown-meta">{race.role} · {fmt(race.date, { month: 'short', year: 'numeric' })} ({race.dateNote})</span>
           </li>)}
         </ol>
       </section>
 
-      <section class="splits-strip" aria-label="Training at a glance">
-        <dl>
-          <div><dt>This week</dt><dd>{thisWeek ? enduranceHours(thisWeek) : 0}<small> h{plannedThisWeek != null && ` of ${plannedThisWeek} planned`}</small></dd></div>
-          <div><dt>Last 12 weeks</dt><dd>{(block.swim.hours + block.bike.hours + block.run.hours).toFixed(0)}<small> h swim · bike · run</small></dd></div>
-          <div><dt>Ridden</dt><dd>{block.bike.km.toFixed(0)}<small> km in 12 weeks</small></dd></div>
-          <div><dt>Streak</dt><dd>{streak}<small> {streak === 1 ? 'week' : 'weeks'} in a row</small></dd></div>
+      <section class="band splits-band" aria-label="Training at a glance">
+        <dl class="wrap splits-board">
+          <div><dt>This week</dt><dd>{thisWeek ? enduranceHours(thisWeek) : 0}<small>h</small></dd><dd class="sub">{plannedThisWeek != null ? `of ${plannedThisWeek} h planned` : 'swim · bike · run'}</dd></div>
+          <div><dt>12 weeks</dt><dd>{(block.swim.hours + block.bike.hours + block.run.hours).toFixed(0)}<small>h</small></dd><dd class="sub">swim · bike · run</dd></div>
+          <div><dt>Ridden</dt><dd>{block.bike.km.toFixed(0)}<small>km</small></dd><dd class="sub">in 12 weeks</dd></div>
+          <div><dt>Streak</dt><dd>{streak}<small>wk</small></dd><dd class="sub">in a row, never zero</dd></div>
         </dl>
       </section>
 
-      <section id="season" class="home-section" aria-labelledby="season-title">
-        <div class="section-head"><p class="eyebrow">The season</p><h2 id="season-title">The road to Oman</h2><a href="/training">The full plan <span aria-hidden="true">→</span></a></div>
-        <SeasonMap today={today} />
+      <section id="season" class="band band-ink" aria-labelledby="season-title">
+        <div class="wrap">
+          <div class="section-head"><p class="eyebrow">The season · 52 weeks</p><h2 id="season-title">Road to Oman</h2><a href="/training">The full plan <span aria-hidden="true">→</span></a></div>
+          <SeasonMap today={today} />
+        </div>
       </section>
 
-      <section id="volume" class="home-section" aria-labelledby="volume-title">
-        <div class="section-head"><p class="eyebrow">Weekly volume</p><h2 id="volume-title">The work</h2><a href="/training">Every week <span aria-hidden="true">→</span></a></div>
-        <VolumeBars weeks={lastTwelve} today={today} />
+      <section id="volume" class="band" aria-labelledby="volume-title">
+        <div class="wrap">
+          <div class="section-head"><p class="eyebrow">Weekly volume</p><h2 id="volume-title">The work</h2><a href="/training">Every week <span aria-hidden="true">→</span></a></div>
+          <VolumeBars weeks={lastTwelve} today={today} />
+        </div>
       </section>
 
-      {baseline && <section id="target" class="home-section" aria-labelledby="target-title">
-        <div class="section-head"><p class="eyebrow">{salalah.short} · {fmt(salalah.date, { month: 'long', year: 'numeric' })}</p><h2 id="target-title">The target: {salalah.target.total}</h2><a href="/races">Race log <span aria-hidden="true">→</span></a></div>
-        <div class="target-sheet">
-          <p class="target-intro">Against my only 70.3 so far, {baseline.name}, {fmt(baseline.date, { month: 'long', year: 'numeric' })}: <strong>{baseline.total}</strong>. Salalah has no wetsuit, and the run is where the time is.</p>
-          <table>
-            <thead><tr><th scope="col">Leg</th><th scope="col">{baseline.name}</th><th scope="col">Salalah target</th></tr></thead>
-            <tbody>{targetRows.map(row => <tr><th scope="row">{row.leg}</th><td>{row.then ?? '—'}</td><td>{row.target}</td></tr>)}</tbody>
-            <tfoot><tr><th scope="row">Total</th><td>{baseline.total}</td><td>{salalah.target.total}</td></tr></tfoot>
-          </table>
+      {baseline && <section id="target" class="band band-orange target-band" aria-labelledby="target-title">
+        <div class="wrap">
+          <p class="eyebrow">The target · {salalah.short} · {fmt(salalah.date, { month: 'long', year: 'numeric' })}</p>
+          <h2 id="target-title" class="target-big">{salalah.target.total}</h2>
+          <div class="target-sheet">
+            <p class="target-intro">My only 70.3 so far: {baseline.name}, {fmt(baseline.date, { month: 'long', year: 'numeric' })}, <strong>{baseline.total}</strong>. Salalah has no wetsuit, and the run is where the time is.</p>
+            <table>
+              <thead><tr><th scope="col">Leg</th><th scope="col">{baseline.name}</th><th scope="col">Salalah</th></tr></thead>
+              <tbody>{targetRows.map(row => <tr><th scope="row">{row.leg}</th><td>{row.then ?? '—'}</td><td>{row.target}</td></tr>)}</tbody>
+              <tfoot><tr><th scope="row">Total</th><td>{baseline.total}</td><td>{salalah.target.total}</td></tr></tfoot>
+            </table>
+          </div>
         </div>
       </section>}
 
-      <section id="results" class="home-section" aria-labelledby="results-title">
-        <div class="section-head"><p class="eyebrow">Results</p><h2 id="results-title">Finish lines</h2><a href="/races">Every split <span aria-hidden="true">→</span></a></div>
-        <ol class="results-sheet">{races.slice(0, 5).map(race => <li>
-          <time datetime={race.date}>{fmt(race.date)}</time>
-          <div class="result-main"><strong>{race.name}</strong><span>{race.kind}</span>{race.splits.length > 1 && <RaceSplitBar splits={race.splits} />}</div>
-          <span class:list={['result-time', { muted: race.status !== 'finished' }]}>{race.status === 'finished' ? race.total ?? 'Finished' : raceStatus[race.status]}</span>
-        </li>)}</ol>
-      </section>
-
-      <section id="aid" class="home-section" aria-labelledby="aid-title">
-        <div class="section-head"><p class="eyebrow">Off the bike</p><h2 id="aid-title">Aid stations</h2></div>
-        <div class="aid-grid">
-          <article class="aid aid-projects">
-            <p class="aid-km">Projects</p>
-            <h3><a href={rihla?.stores?.[0]?.url ?? '/builds'}>{rihla?.name ?? 'Rihla'}</a></h3>
-            <p>Groups, events and shared expenses in one app. Works offline, settles up with fewer transfers. {rihla?.label}.</p>
-            {einstein && <p class="aid-also"><a href={einstein.url ?? einstein.repo ?? '/builds'}>{einstein.name} ↗</a> · <a href="/fogofwar">Fog of War →</a></p>}
-            <a class="aid-more" href="/builds">All {builds.builds.length} projects <span aria-hidden="true">→</span></a>
-          </article>
-          <article class="aid aid-fow">
-            <a class="aid-art" href="/fogofwar" tabindex="-1" aria-hidden="true"><Picture src={FowShip} alt="" formats={['webp']} widths={[500, 900]} sizes="(max-width: 900px) 100vw, 30vw" /></a>
-            <p class="aid-km">Game · in development</p>
-            <h3><a href="/fogofwar">Fog of War</a></h3>
-            <p>A torch-ship pilot in a true-scale solar system. Unity, C#, Blender.</p>
-          </article>
-          {notes.length > 0 && <article class="aid aid-notes">
-            <p class="aid-km">Notes</p>
-            <ul>{notes.map(note => <li><a href={`/stupidshit/${note.id}`}><strong>{note.data.title}</strong><time datetime={note.data.date.toISOString().slice(0, 10)}>{fmt(note.data.date.toISOString())}</time></a></li>)}</ul>
-            <a class="aid-more" href="/stupidshit">All notes <span aria-hidden="true">→</span></a>
-          </article>}
-          <article class="aid aid-reading">
-            <p class="aid-km">Reading</p>
-            {nowReading && <h3><a href="/reading">{nowReading.title}</a></h3>}
-            {nowReading && <p>{nowReading.author}{nowReading.format && ` · ${nowReading.format.toLowerCase()}`}. Long rides need long books.</p>}
-            <a class="aid-more" href="/reading">The shelf <span aria-hidden="true">→</span></a>
-          </article>
+      <section id="results" class="band" aria-labelledby="results-title">
+        <div class="wrap">
+          <div class="section-head"><p class="eyebrow">Results</p><h2 id="results-title">Finish lines</h2><a href="/races">Every split <span aria-hidden="true">→</span></a></div>
+          <ol class="results-sheet">{races.slice(0, 5).map(race => <li>
+            <time datetime={race.date}>{fmt(race.date)}</time>
+            <div class="result-main"><strong>{race.name}</strong><span>{race.kind}</span>{race.splits.length > 1 && <RaceSplitBar splits={race.splits} />}</div>
+            <span class:list={['result-time', { muted: race.status !== 'finished' }]}>{race.status === 'finished' ? race.total ?? 'Finished' : raceStatus[race.status]}</span>
+          </li>)}</ol>
         </div>
       </section>
 
-      {latestSky ? <SkyClosing photo={latestSky} />
-        : <div class="closing-note"><p>Something here sparked a thought?</p><a class="home-button primary" href="mailto:nasserbusaidi@gmail.com">Say hello <span aria-hidden="true">→</span></a></div>}
+      <section id="aid" class="band band-ink" aria-labelledby="aid-title">
+        <div class="wrap">
+          <div class="section-head"><p class="eyebrow">Off the bike</p><h2 id="aid-title">Aid stations</h2></div>
+          <div class="aid-grid">
+            <article class="aid aid-projects">
+              <p class="aid-km">Projects</p>
+              <h3><a href={rihla?.stores?.[0]?.url ?? '/builds'}>{rihla?.name ?? 'Rihla'}</a></h3>
+              <p>Groups, events and shared expenses in one app. Works offline, settles up with fewer transfers. {rihla?.label}.</p>
+              {einstein && <p class="aid-also"><a href={einstein.url ?? einstein.repo ?? '/builds'}>{einstein.name} ↗</a></p>}
+              <a class="aid-more" href="/builds">All {builds.builds.length} projects <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="aid aid-fow">
+              <a class="aid-art" href="/fogofwar" tabindex="-1" aria-hidden="true"><Picture src={FowShip} alt="" formats={['webp']} widths={[500, 900]} sizes="(max-width: 900px) 100vw, 30vw" /></a>
+              <p class="aid-km">Game · in development</p>
+              <h3><a href="/fogofwar">Fog of War</a></h3>
+              <p>A torch-ship pilot in a true-scale solar system. Unity, C#, Blender.</p>
+            </article>
+            {notes.length > 0 && <article class="aid aid-notes">
+              <p class="aid-km">Notes</p>
+              <ul>{notes.map(note => <li><a href={`/stupidshit/${note.id}`}><strong>{note.data.title}</strong><time datetime={note.data.date.toISOString().slice(0, 10)}>{fmt(note.data.date.toISOString())}</time></a></li>)}</ul>
+              <a class="aid-more" href="/stupidshit">All notes <span aria-hidden="true">→</span></a>
+            </article>}
+            <article class="aid aid-reading">
+              <p class="aid-km">Reading</p>
+              {nowReading && <h3><a href="/reading">{nowReading.title}</a></h3>}
+              {nowReading && <p>{nowReading.author}{nowReading.format && ` · ${nowReading.format.toLowerCase()}`}. Long rides need long books.</p>}
+              <a class="aid-more" href="/reading">The shelf <span aria-hidden="true">→</span></a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap closing-wrap">{latestSky ? <SkyClosing photo={latestSky} />
+        : <div class="closing-note"><p>Something here sparked a thought?</p><a class="home-button primary" href="mailto:nasserbusaidi@gmail.com">Say hello <span aria-hidden="true">→</span></a></div>}</div>
     </main>
     <Footer />
     <script>

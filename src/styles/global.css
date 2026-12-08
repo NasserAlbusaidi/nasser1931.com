@@ -467,3 +467,19 @@ button {
     animation-timeline: scroll(self inline);
   }
 }
+
+/* ============================================================
+   Bands: full-bleed blocks that carry their own palette in both themes.
+   Ink = black with cream type and hot orange; Orange = race orange with black type.
+   ============================================================ */
+.band-ink {
+  --bg: #15110D; --surface: #211B15; --ink: #F5EEE2; --muted: #ADA08D; --rule: #3B3229;
+  --mark: #4A2416; --on-mark: #F5EEE2; --accent: #FF5A26; --accent-ink: #FF8A63;
+  --swim: #3DB6BF; --bike: #FF5A26; --run: #F0B93A; --strength: #8F8473;
+  background: var(--bg); color: var(--ink); color-scheme: dark;
+}
+.band-orange {
+  --bg: #EC4E1C; --surface: #F0653A; --ink: #15110D; --muted: #4A1E0B; --rule: rgba(21, 17, 13, .28);
+  --mark: #15110D; --on-mark: #EC4E1C; --accent: #15110D; --accent-ink: #15110D;
+  background: var(--bg); color: var(--ink); color-scheme: light;
+}

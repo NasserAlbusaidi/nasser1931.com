@@ -10,6 +10,7 @@ const { variant = 'cover' } = Astro.props;
 ---
 
 <a class="skip-link" href="#main-content">Skip to content</a>
+<div class="header-band band-ink">
 <header class:list={['site-header', variant]}>
 	<div class="bar">
 		<a href="/" class="wordmark" aria-label="Nasser, bib 1931, home"><span class="brand-name">Nasser</span><span class="brand-number">1931</span></a>
@@ -24,12 +25,14 @@ const { variant = 'cover' } = Astro.props;
 		<div class="header-context"><ThemeToggle /></div>
 	</div>
 </header>
+</div>
 
 <style>
+	.header-band { width: 100%; border-bottom: 4px solid #EC4E1C; }
 	.site-header {
 		max-width: var(--container-wide);
 		margin: 0 auto;
-		padding: 1.25rem var(--gutter) 0;
+		padding: 1rem var(--gutter) 0;
 	}
 
 	.site-header.compact {
@@ -41,8 +44,7 @@ const { variant = 'cover' } = Astro.props;
 		justify-content: space-between;
 		align-items: center;
 		gap: 1.5rem;
-		border-bottom: 3px solid var(--ink);
-		padding-bottom: 0.75rem;
+		padding-bottom: 1rem;
 	}
 
 	.wordmark {

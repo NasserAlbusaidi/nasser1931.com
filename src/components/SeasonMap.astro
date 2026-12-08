@@ -75,8 +75,8 @@ const totalPlanned = season.plan.reduce((sum, week) => sum + week.hours, 0);
   .season-weeks { display: flex; align-items: flex-end; gap: 2px; height: 9rem; border-bottom: 2px solid var(--ink); }
   .week { position: relative; flex: 1 1 0; height: 100%; min-width: 0; }
   .week i { position: absolute; left: 0; right: 0; bottom: 0; display: block; }
-  .plan { background: var(--rule); }
-  .week-recovery .plan, .week-hold .plan { background: color-mix(in srgb, var(--rule) 60%, transparent); }
+  .plan { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  .week-recovery .plan, .week-hold .plan { background: color-mix(in srgb, var(--ink) 13%, transparent); }
   .week-race .plan { background: var(--accent); }
   .done { background: var(--ink); width: 55%; left: 22.5% !important; }
   .season-phases { display: flex; gap: 2px; margin-top: 6px; }
@@ -100,7 +100,7 @@ const totalPlanned = season.plan.reduce((sum, week) => sum + week.hours, 0);
   .season-map figcaption { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; margin-top: .75rem; font: var(--text-label)/1.5 var(--font-mono); color: var(--muted); }
   .key { display: inline-flex; align-items: center; gap: .45rem; color: var(--ink); }
   .key i { display: inline-block; width: .8rem; height: .8rem; }
-  .key-plan { background: var(--rule); }
+  .key-plan { background: color-mix(in srgb, var(--ink) 22%, transparent); }
   .key-done { background: var(--ink); }
   .phase-list { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 2px solid var(--ink); }
   .phase-list li { display: grid; grid-template-columns: 11rem 14rem minmax(0, 1fr); gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; }

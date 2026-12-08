@@ -9,3 +9,8 @@
 .interior-empty { font-size: var(--text-body); color: var(--muted); padding: 2rem 0; border-block: 1px solid var(--rule); }
 
 @media (max-width: 720px) { .interior { padding: 0 1.25rem 1rem; } }
+
+/* Bold pass (8 Dec 2026): section heads are display type, not labels. */
+.interior .interior-section-head { align-items: end; padding: 1.25rem 0 1rem; }
+.interior .interior-section-head h2 { font: 900 clamp(2.75rem, 6.5vw, 5.5rem)/.85 var(--font-display); color: var(--ink); text-transform: uppercase; letter-spacing: -.005em; }
+.interior .interior-section-head > span { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }

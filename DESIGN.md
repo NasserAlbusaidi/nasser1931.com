@@ -22,6 +22,8 @@ Owner's decision, 8 December 2026: **weekly totals only** (hours, km and session
 
 ## Visual language
 
+- **Bold pass (8 Dec 2026, owner: "lets go for a bolder design"):** the homepage is a stack of full-bleed bands. Race-orange hero with the name at up to 19rem and a cream sun, a black course-profile silhouette, a striped race tape ("Swim 3.8 · Bike 180 · Run 42.2 …"), a black scoreboard band for the countdowns (up to 16rem numerals), a sand split board, a black season band, sand volume, an orange target band with "sub 6:00" at up to 21rem, sand results, black aid stations. The header sits on a black band with a 4px orange edge. `.band-ink` and `.band-orange` in `global.css` carry their own palettes in both themes. Interior section heads are display type, not labels.
+
 - **Type:** Big Shoulders Display (variable, 800-900, uppercase) for headings, bib numerals and times; Archivo for UI and body; IBM Plex Mono for labels, dates and splits; Literata stays for long-form prose. All self-hosted through Fontsource.
 - **Day (default):** sand #F1EADD, surface #FBF7EF, ink #17130E, muted #6A5F52, rule #D8CDBB, race orange #EC4E1C (fills and big numerals) with #B5360B for small orange text.
 - **04:30 (dark alternative):** #110F0C, surface #1B1813, ink #F3ECDF, orange #FF6A3D. The saved `np-theme` still wins; with nothing saved the site is Day.
