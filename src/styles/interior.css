@@ -1,6 +1,6 @@
 .interior { max-width: var(--container-wide); margin: 0 auto; padding: 0 2rem 1rem; }
 .interior [id] { scroll-margin-top: 2rem; }
-.interior-section-head { border-top: 1px solid var(--rule); padding: 1rem 0; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .75rem 2rem; }
+.interior-section-head { border-top: 3px solid var(--ink); padding: 1rem 0; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .75rem 2rem; }
 
 .interior-section-head h2 > span { color: var(--accent); margin-right: .65rem; }
 .interior-section-head > span, .interior-section-head > a { font-size: var(--text-label); color: var(--muted); }

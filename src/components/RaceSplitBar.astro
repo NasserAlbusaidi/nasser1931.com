@@ -11,7 +11,7 @@ const legClass = (leg: string) => `race-split-${leg.toLowerCase().replace(/[^a-z
 <style>
   .race-splits { display: flex; gap: 2px; height: 8px; margin: .85rem 0 .6rem; }
   .race-split { flex-basis: 0; min-width: 3px; background: var(--muted); border-radius: 1px; }
-  .race-split-swim { background: #5B9BD5; }
-  .race-split-bike { background: var(--accent); }
-  .race-split-run { background: #7FB77E; }
+  .race-split-swim { background: var(--swim); }
+  .race-split-bike { background: var(--bike); }
+  .race-split-run { background: var(--run); }
 </style>

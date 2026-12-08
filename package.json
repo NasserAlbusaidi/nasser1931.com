@@ -7,7 +7,6 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "refresh-next-race": "node scripts/refresh-next-race.mjs",
     "refresh-reading": "node scripts/refresh-reading.mjs",
     "import-storygraph": "node scripts/import-storygraph.mjs",
     "sync-hardcover": "node scripts/sync-hardcover.mjs",
@@ -18,12 +17,16 @@
     "build": "astro build",
     "test": "node --test",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "refresh-next-race": "node scripts/refresh-next-race.mjs",
+    "sync-training": "node scripts/sync-training.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.4",
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.7.2",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/big-shoulders-display": "^5.3.1",
     "@fontsource-variable/literata": "^5.2.8",
     "@fontsource-variable/outfit": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
@@ -31,8 +34,7 @@
     "astro": "^6.1.9",
     "fontkit": "^2.0.4",
     "sharp": "^0.34.3",
-    "tailwindcss": "^4.2.4",
-    "three": "^0.186.1"
+    "tailwindcss": "^4.2.4"
   },
   "devDependencies": {
     "csv-parse": "^7.0.2",

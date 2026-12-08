@@ -1,0 +1,118 @@
+---
+// The 2027 season on one line: a column per week (planned swim + bike + run hours from the published
+// plan, with the hours actually done laid over it), the phases under it, the gates and races as
+// flags, and a "you are here" marker the browser moves to today.
+import season from '../data/season.json';
+import training from '../data/training.json';
+import { enduranceHours, seasonPosition, phaseOn } from '../lib/training.mjs';
+
+interface Props { today: string; detailed?: boolean }
+const { today, detailed = false } = Astro.props;
+
+const DAY = 86400000;
+const startMs = Date.parse(`${season.start}T00:00:00Z`);
+const endMs = Date.parse(`${season.end}T00:00:00Z`);
+const pct = (date: string) => (seasonPosition(season, date) * 100).toFixed(3);
+const weekCount = Math.ceil((endMs - startMs) / DAY / 7);
+const done = new Map(training.weeks.map(week => [week.week, enduranceHours(week)]));
+const planned = new Map(season.plan.map(week => [week.week, week]));
+const columns = Array.from({ length: weekCount }, (_, i) => {
+  const week = new Date(startMs + i * 7 * DAY).toISOString().slice(0, 10);
+  return { week, plan: planned.get(week)?.hours ?? null, type: planned.get(week)?.type ?? null, done: done.get(week) ?? null };
+});
+const peak = Math.max(14, ...columns.map(c => Math.max(c.plan ?? 0, c.done ?? 0)));
+const days = (phase: { start: string; end: string }) => (Date.parse(`${phase.end}T00:00:00Z`) - Date.parse(`${phase.start}T00:00:00Z`)) / DAY + 1;
+const fmt = (value: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`));
+const current = phaseOn(season.phases, today);
+const months = Array.from({ length: 12 }, (_, i) => {
+  const d = new Date(Date.UTC(2027, i, 1));
+  return { label: new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(d), at: pct(d.toISOString().slice(0, 10)) };
+});
+const totalPlanned = season.plan.reduce((sum, week) => sum + week.hours, 0);
+---
+<figure class:list={['season-map', { detailed }]} data-season-start={season.start} data-season-end={season.end}>
+  <div class="season-scroll"><div class="season-chart" role="img" aria-label={`The season from ${fmt(season.start)} 2026 to ${fmt(season.end)} 2027: ${season.plan.length} planned weeks, ${Math.round(totalPlanned)} hours of swim, bike and run, peaking at ${Math.max(...season.plan.map(w => w.hours))} hours a week.`}>
+    <div class="season-weeks">
+      {columns.map(c => <span class:list={['week', c.type && `week-${c.type}`, { past: c.week < today }]} title={`Week of ${fmt(c.week)}${c.plan != null ? ` · planned ${c.plan} h` : ''}${c.done != null ? ` · done ${c.done} h` : ''}`}>
+        {c.plan != null && <i class="plan" style={`height:${(c.plan / peak * 100).toFixed(1)}%`}></i>}
+        {c.done != null && <i class="done" style={`height:${(c.done / peak * 100).toFixed(1)}%`}></i>}
+      </span>)}
+    </div>
+    <div class="season-phases">
+      {season.phases.map(phase => <span class:list={['phase', `phase-${phase.id}`, { current: current?.id === phase.id }]} style={`flex-grow:${days(phase)}`}><span>{phase.name}</span></span>)}
+    </div>
+    <div class="season-flags">
+      {season.gates.map(gate => <span class:list={['flag', 'gate', { 'gate-left': Number(pct(gate.date)) > 80 }]} style={`left:${pct(gate.date)}%`}><b>{gate.name}</b></span>)}
+      {season.races.map(race => <span class:list={['flag', 'race', `race-${race.id}`]} style={`left:${pct(race.date)}%`}><b>{race.short}</b></span>)}
+    </div>
+    <div class="season-months" aria-hidden="true">{months.map(m => <span style={`left:${m.at}%`}>{m.label}</span>)}</div>
+    <span class="you-are-here" style={`left:${pct(today)}%`} data-here><b>You are here</b></span>
+  </div></div>
+  <figcaption>
+    <span class="key"><i class="key-plan"></i>Planned hours a week</span>
+    <span class="key"><i class="key-done"></i>Done</span>
+    <span>Swim + bike + run only; lifting sits on top. Race dates are assumed until IRONMAN announces them.</span>
+  </figcaption>
+  {detailed && <ol class="phase-list">{season.phases.map(phase => <li class:list={{ current: current?.id === phase.id }}>
+    <span class="phase-dates">{fmt(phase.start)} – {fmt(phase.end)}</span><strong>{phase.name}</strong><span>{phase.line}</span>
+  </li>)}{season.gates.map(gate => <li class="gate-row"><span class="phase-dates">{fmt(gate.date)}</span><strong>Gate · {gate.name}</strong><span>{gate.line}</span></li>)}</ol>}
+</figure>
+<script>
+  // Move the marker to today (Muscat) so it doesn't go stale between deploys.
+  const map = document.querySelector<HTMLElement>('.season-map');
+  const here = map?.querySelector<HTMLElement>('[data-here]');
+  if (map && here) {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Muscat' }).format(new Date());
+    const start = Date.parse(`${map.dataset.seasonStart}T00:00:00Z`);
+    const end = Date.parse(`${map.dataset.seasonEnd}T00:00:00Z`);
+    const at = Math.min(1, Math.max(0, (Date.parse(`${today}T00:00:00Z`) - start) / (end - start)));
+    here.style.left = `${(at * 100).toFixed(3)}%`;
+  }
+</script>
+<style>
+  .season-map { margin: 0; }
+  .season-chart { position: relative; padding: 2.75rem 0 2.25rem; }
+  .season-weeks { display: flex; align-items: flex-end; gap: 2px; height: 9rem; border-bottom: 2px solid var(--ink); }
+  .week { position: relative; flex: 1 1 0; height: 100%; min-width: 0; }
+  .week i { position: absolute; left: 0; right: 0; bottom: 0; display: block; }
+  .plan { background: var(--rule); }
+  .week-recovery .plan, .week-hold .plan { background: color-mix(in srgb, var(--rule) 60%, transparent); }
+  .week-race .plan { background: var(--accent); }
+  .done { background: var(--ink); width: 55%; left: 22.5% !important; }
+  .season-phases { display: flex; gap: 2px; margin-top: 6px; }
+  .phase { flex-basis: 0; min-width: 0; height: 2.25rem; display: flex; align-items: center; padding: 0 .4rem; background: var(--surface); border: 1px solid var(--rule); overflow: hidden; }
+  .phase span { font: 500 .6875rem/1.1 var(--font-mono); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: clip; color: var(--muted); }
+  .phase.current { background: var(--ink); border-color: var(--ink); }
+  .phase.current span { color: var(--bg); }
+  .phase-salalah, .phase-taper { border-color: var(--accent); }
+  .season-flags { position: absolute; inset: 0; pointer-events: none; }
+  .flag { position: absolute; top: .25rem; bottom: 2.25rem; border-left: 2px solid var(--ink); }
+  .flag b { position: absolute; top: 0; left: 0; transform: translateX(-100%); font: 600 .6875rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: .04em; background: var(--ink); color: var(--bg); padding: .3rem .4rem; white-space: nowrap; }
+  .flag.gate { border-left-style: dashed; border-color: var(--muted); }
+  .flag.gate b { top: 1.5rem; background: transparent; color: var(--muted); transform: translateX(.25rem); padding: .3rem 0; }
+  .flag.gate-left b { transform: translateX(calc(-100% - .25rem)); }
+  .flag.race { border-color: var(--accent); }
+  .flag.race b { background: var(--accent); color: #17130E; }
+  .season-months { position: absolute; left: 0; right: 0; bottom: 0; height: 1.5rem; }
+  .season-months span { position: absolute; font: .6875rem/1 var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding-left: .25rem; border-left: 1px solid var(--rule); }
+  .you-are-here { position: absolute; top: 0; bottom: 2.25rem; border-left: 3px solid var(--accent); z-index: 2; }
+  .you-are-here b { position: absolute; top: 0; left: -2px; font: 700 .6875rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--accent-ink); white-space: nowrap; padding: .3rem .4rem; }
+  .season-map figcaption { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; margin-top: .75rem; font: var(--text-label)/1.5 var(--font-mono); color: var(--muted); }
+  .key { display: inline-flex; align-items: center; gap: .45rem; color: var(--ink); }
+  .key i { display: inline-block; width: .8rem; height: .8rem; }
+  .key-plan { background: var(--rule); }
+  .key-done { background: var(--ink); }
+  .phase-list { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 2px solid var(--ink); }
+  .phase-list li { display: grid; grid-template-columns: 11rem 14rem minmax(0, 1fr); gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .phase-list li.current { box-shadow: inset 4px 0 0 var(--accent); padding-left: 1rem; }
+  .phase-list strong { font: 800 var(--text-title)/1 var(--font-display); text-transform: uppercase; }
+  .phase-dates { font: var(--text-label)/1.4 var(--font-mono); color: var(--muted); }
+  .phase-list li > span:last-child { color: var(--muted); }
+  /* Phones scroll the season sideways rather than squeeze 52 weeks into 350px. */
+  .season-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+  @media (max-width: 900px) {
+    .season-chart { min-width: 820px; }
+    .season-weeks { height: 7rem; }
+    .phase-list li { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  }
+</style>

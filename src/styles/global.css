@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Personal observatory — September 2026
-   Orbital imagery, precise labels, spacious type, and readable long-form pages.
+   The Long Build — December 2026
+   A race kit for the road to IRONMAN Oman: sun-bleached sand, black ink, one hot race orange,
+   condensed bib numerals, and mono splits. Dark mode is the 04:30 start, not outer space.
    ============================================================ */
 
 @theme {
-  --font-display: "Outfit Variable", system-ui, sans-serif;
+  --font-display: "Big Shoulders Display Variable", "Archivo Variable", system-ui, sans-serif;
   --font-prose: "Literata Variable", Georgia, "Times New Roman", serif;
-  --font-ui: "Outfit Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: "Archivo Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
 
-  --color-bg: #EEF1F4;
-  --color-surface: #FFFFFF;
-  --color-ink: #172337;
-  --color-muted: #526077;
-  --color-rule: #CBD3DE;
-  --color-mark: #DCE5EF;
+  --color-bg: #F1EADD;
+  --color-surface: #FBF7EF;
+  --color-ink: #17130E;
+  --color-muted: #6A5F52;
+  --color-rule: #D8CDBB;
+  --color-mark: #FFD5C2;
 
   --spacing-2xs: 0.125rem;
   --spacing-xs: 0.25rem;
@@ -34,36 +35,41 @@
 }
 
 /* ============================================================
-   Theme variables — light/dark via html.dark class
+   Theme variables. Day (sand) is the default; Pre-dawn is the dark alternative.
+   --accent is the race orange for fills and big numerals; --accent-ink is the
+   same hue dark enough for small text on the page background.
+   Sport colours: swim = sea, bike = race orange, run = date-palm gold.
    ============================================================ */
 
-:root, html.dark {
-  --bg: #080D16; --surface: #101824; --ink: #EEF2F8; --muted: #A6B3C6;
-  --rule: #293547; --mark: #263449; --on-mark: #EEF2F8; --accent: #E8BD85;
-  --deep: #101C2D; --paper-hover: #172234; --electric: #E8BD85;
-  color-scheme: dark;
-}
-html.light {
-  --bg: #EEF1F4; --surface: #FFFFFF; --ink: #172337; --muted: #526077;
-  --rule: #CBD3DE; --mark: #DCE5EF; --on-mark: #172337; --accent: #8C5827;
-  --deep: #101C2D; --paper-hover: #E5EBF2; --electric: #8C5827;
+:root, html.light {
+  --bg: #F1EADD; --surface: #FBF7EF; --ink: #17130E; --muted: #6A5F52;
+  --rule: #D8CDBB; --mark: #FFD5C2; --on-mark: #17130E; --accent: #EC4E1C; --accent-ink: #B5360B;
+  --deep: #17130E; --paper-hover: #F6EFE3; --electric: #EC4E1C;
+  --swim: #0E7C86; --bike: #EC4E1C; --run: #C08A0B; --strength: #8A7F70;
   color-scheme: light;
+}
+html.dark {
+  --bg: #110F0C; --surface: #1B1813; --ink: #F3ECDF; --muted: #A99D8B;
+  --rule: #342E25; --mark: #4A2416; --on-mark: #F3ECDF; --accent: #FF6A3D; --accent-ink: #FF8A63;
+  --deep: #0A0907; --paper-hover: #221E18; --electric: #FF6A3D;
+  --swim: #3DB6BF; --bike: #FF6A3D; --run: #E8B53A; --strength: #8F8473;
+  color-scheme: dark;
 }
 :root {
   --gutter: 2rem;
-  --text-label: .875rem;
+  --text-label: .8125rem;
   --text-body: 1rem;
   --text-lead: 1.25rem;
-  --text-title: 1.5rem;
-  --text-heading: 2.5rem;
-  --text-display: 4rem;
-  --text-hero: 6.5rem;
+  --text-title: 1.625rem;
+  --text-heading: 3rem;
+  --text-display: 5rem;
+  --text-hero: 10rem;
 }
-@media (max-width: 1000px) { :root { --text-hero: 5rem; } }
+@media (max-width: 1000px) { :root { --text-hero: 7.5rem; --text-display: 4rem; } }
 @media (max-width: 720px) {
-  :root { --gutter: 1.25rem; --text-hero: 3.5rem; --text-display: 3rem; --text-heading: 2rem; }
+  :root { --gutter: 1.25rem; --text-hero: 5.25rem; --text-display: 3.25rem; --text-heading: 2.5rem; }
 }
-@media (max-width: 380px) { :root { --text-hero: 3rem; } }
+@media (max-width: 380px) { :root { --text-hero: 4.25rem; } }
 
 /* One label treatment across every page. */
 .eyebrow, .work-eyebrow, .intro-eyebrow, .interior-eyebrow,
@@ -121,28 +127,28 @@ body > main { flex: 1 0 auto; }
 h1, h2, h3, h4 {
   font-family: var(--font-display);
   color: var(--ink);
-  font-weight: 400;
-  letter-spacing: -0.035em;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   margin: 0;
   text-wrap: balance;
 }
 
 h1 {
   font-size: var(--text-display);
-  line-height: 1.12;
-  text-transform: none;
+  line-height: .95;
+  text-transform: uppercase;
 }
 
 h2 {
   font-size: var(--text-heading);
-  line-height: 1.2;
-  text-transform: none;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 h3 {
   font-size: var(--text-title);
-  line-height: 1.3;
-  font-weight: 500;
+  line-height: 1.1;
+  font-weight: 700;
 }
 
 .title-hero {

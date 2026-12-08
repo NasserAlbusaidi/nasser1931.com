@@ -19,6 +19,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Previews show this week's training, not the last committed snapshot. Best effort:
+      # a failed lookup keeps the committed src/data/training.json.
+      - name: Fresh training volume for the preview
+        continue-on-error: true
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: node scripts/sync-training.mjs
       - run: npm run build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

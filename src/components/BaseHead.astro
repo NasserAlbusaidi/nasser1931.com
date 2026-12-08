@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import '@fontsource-variable/outfit/index.css';
+import '@fontsource-variable/big-shoulders-display';
+import '@fontsource-variable/archivo';
 import '@fontsource-variable/literata/index.css';
 import '@fontsource-variable/literata/wght-italic.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
@@ -32,7 +33,7 @@ const imageURL = image ? new URL(image.src, Astro.site) : null;
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" href="/favicon.ico" />
 <link rel="sitemap" href="/sitemap-index.xml" />
@@ -46,8 +47,9 @@ const imageURL = image ? new URL(image.src, Astro.site) : null;
 <!-- FOUC-safe theme boot — runs before <body> paints -->
 <script is:inline>
 	(function () {
-		var theme = 'dark';
-		try { if (localStorage.getItem('np-theme') === 'light') theme = 'light'; } catch (_) {}
+		// Day (light) is the default since the December 2026 redesign; a saved choice still wins.
+		var theme = 'light';
+		try { if (localStorage.getItem('np-theme') === 'dark') theme = 'dark'; } catch (_) {}
 		var root = document.documentElement;
 		root.classList.toggle('dark', theme === 'dark');
 		root.classList.toggle('light', theme === 'light');

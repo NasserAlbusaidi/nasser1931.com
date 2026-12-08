@@ -1,0 +1,59 @@
+---
+// Weekly swim / bike / run hours as stacked columns, newest on the right, with strength sessions
+// as ticks under each week. Totals only: see src/lib/training.mjs for what may be public.
+import { enduranceHours, weekOf } from '../lib/training.mjs';
+
+type Week = { week: string; swim: { hours: number; km: number; sessions: number }; bike: { hours: number; km: number; sessions: number }; run: { hours: number; km: number; sessions: number }; strength: { hours: number; sessions: number } };
+interface Props { weeks: Week[]; today: string; tall?: boolean }
+const { weeks, today, tall = false } = Astro.props;
+const current = weekOf(today);
+const peak = Math.max(6, ...weeks.map(enduranceHours));
+const fmt = (value: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`));
+const describe = (w: Week) => `Week of ${fmt(w.week)}: swim ${w.swim.hours} h, bike ${w.bike.hours} h (${w.bike.km} km), run ${w.run.hours} h (${w.run.km} km), ${w.strength.sessions} strength`;
+const sports = ['swim', 'bike', 'run'] as const;
+---
+{weeks.length === 0 ? <p class="volume-empty">No weeks synced yet.</p> :
+<figure class:list={['volume', { tall }]}>
+  <ol class="volume-cols" style={`--cols:${weeks.length}`}>
+    {weeks.map(w => <li class:list={{ current: w.week === current }} aria-label={describe(w)}>
+      <span class="vol-total">{enduranceHours(w) || ''}</span>
+      <span class="vol-stack">{sports.map(s => w[s].hours > 0 && <i class={`vol-${s}`} style={`height:${(w[s].hours / peak * 100).toFixed(1)}%`}></i>)}</span>
+      <span class="vol-lift" aria-hidden="true">{Array.from({ length: w.strength.sessions }, () => <b></b>)}</span>
+      <span class="vol-week">{w.week === current ? 'Now' : fmt(w.week)}</span>
+    </li>)}
+  </ol>
+  <figcaption>
+    <span class="key"><i class="vol-swim"></i>Swim</span>
+    <span class="key"><i class="vol-bike"></i>Bike</span>
+    <span class="key"><i class="vol-run"></i>Run</span>
+    <span class="key"><b class="lift-key"></b>Strength session</span>
+    <span>Hours of moving time a week, from intervals.icu.</span>
+  </figcaption>
+</figure>}
+<style>
+  .volume { margin: 0; }
+  .volume-cols { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: .5rem; align-items: end; }
+  .volume-cols li { display: flex; flex-direction: column; align-items: stretch; gap: .35rem; min-width: 0; }
+  .vol-total { font: 800 1.25rem/1 var(--font-display); text-align: center; min-height: 1.25rem; }
+  .vol-stack { height: 12rem; display: flex; flex-direction: column-reverse; gap: 2px; border-bottom: 2px solid var(--ink); }
+  .tall .vol-stack { height: 16rem; }
+  .vol-stack i { display: block; width: 100%; }
+  .vol-swim { background: var(--swim); }
+  .vol-bike { background: var(--bike); }
+  .vol-run { background: var(--run); }
+  .vol-lift { display: flex; justify-content: center; gap: 3px; min-height: 6px; }
+  .vol-lift b, .lift-key { display: inline-block; width: 6px; height: 6px; background: var(--strength); border-radius: 50%; }
+  .vol-week { font: .6875rem/1.2 var(--font-mono); color: var(--muted); text-align: center; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+  .current .vol-week { color: var(--accent-ink); font-weight: 600; }
+  .current .vol-stack { border-bottom-color: var(--accent); }
+  .volume figcaption { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1rem; font: var(--text-label)/1.5 var(--font-mono); color: var(--muted); }
+  .key { display: inline-flex; align-items: center; gap: .45rem; color: var(--ink); }
+  .key i { display: inline-block; width: .8rem; height: .8rem; }
+  .volume-empty { color: var(--muted); font-family: var(--font-mono); }
+  @media (max-width: 720px) {
+    .volume-cols { gap: 3px; }
+    .vol-total { font-size: .8125rem; }
+    .vol-week { font-size: .5625rem; }
+    .vol-stack, .tall .vol-stack { height: 9rem; }
+  }
+</style>

@@ -1,0 +1,115 @@
+{
+	"source": "intervals.icu activities, weekly totals only (moving time, distance, session count). Strength has no distance.",
+	"weeks": [
+		{
+			"week": "2026-11-09",
+			"swim": {
+				"hours": 0,
+				"km": 0,
+				"sessions": 0
+			},
+			"bike": {
+				"hours": 1.8,
+				"km": 46.9,
+				"sessions": 2
+			},
+			"run": {
+				"hours": 0.5,
+				"km": 3.2,
+				"sessions": 1
+			},
+			"strength": {
+				"hours": 1.2,
+				"sessions": 2
+			}
+		},
+		{
+			"week": "2026-11-16",
+			"swim": {
+				"hours": 0,
+				"km": 0,
+				"sessions": 0
+			},
+			"bike": {
+				"hours": 5.3,
+				"km": 154.9,
+				"sessions": 3
+			},
+			"run": {
+				"hours": 0,
+				"km": 0,
+				"sessions": 0
+			},
+			"strength": {
+				"hours": 1.3,
+				"sessions": 2
+			}
+		},
+		{
+			"week": "2026-11-23",
+			"swim": {
+				"hours": 0,
+				"km": 0,
+				"sessions": 0
+			},
+			"bike": {
+				"hours": 5.5,
+				"km": 164.7,
+				"sessions": 3
+			},
+			"run": {
+				"hours": 0.2,
+				"km": 2,
+				"sessions": 1
+			},
+			"strength": {
+				"hours": 1.8,
+				"sessions": 3
+			}
+		},
+		{
+			"week": "2026-11-30",
+			"swim": {
+				"hours": 0,
+				"km": 0,
+				"sessions": 0
+			},
+			"bike": {
+				"hours": 6.8,
+				"km": 208.8,
+				"sessions": 3
+			},
+			"run": {
+				"hours": 0,
+				"km": 0,
+				"sessions": 0
+			},
+			"strength": {
+				"hours": 2.1,
+				"sessions": 3
+			}
+		},
+		{
+			"week": "2026-12-07",
+			"swim": {
+				"hours": 0,
+				"km": 0,
+				"sessions": 0
+			},
+			"bike": {
+				"hours": 1.2,
+				"km": 36.8,
+				"sessions": 1
+			},
+			"run": {
+				"hours": 0.3,
+				"km": 2.7,
+				"sessions": 1
+			},
+			"strength": {
+				"hours": 0.8,
+				"sessions": 1
+			}
+		}
+	]
+}
