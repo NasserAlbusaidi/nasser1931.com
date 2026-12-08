@@ -6,26 +6,26 @@
 .band .eyebrow { color: var(--accent-ink); margin: 0; }
 .home-button { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 48px; padding: .75rem 1.25rem; border: 2px solid var(--ink); color: var(--ink); font: 500 var(--text-label)/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; text-decoration: none; }
 .home-button.primary { color: var(--bg); background: var(--ink); }
-.home-button:hover { background: var(--accent); border-color: var(--accent); color: #15110D; }
+.home-button:hover { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
 
 /* ---------- Hero: the whole first screen is race orange ---------- */
 .hero { position: relative; overflow: hidden; padding: 3rem 0 0; display: flex; flex-direction: column; }
 .hero-wrap { position: relative; width: 100%; flex: 1; display: flex; flex-direction: column; }
-.hero-eyebrow { font: 600 var(--text-label)/1 var(--font-mono); text-transform: uppercase; letter-spacing: .14em; margin: 0 0 1.5rem; position: relative; z-index: 2; }
-.hero h1 { position: relative; z-index: 2; margin: 0; font-weight: 900; line-height: .78; letter-spacing: -.02em; text-transform: uppercase; color: var(--ink); }
-.hero h1 span { display: block; font-size: clamp(5.5rem, 21vw, 19rem); }
-.hero h1 span + span { font-size: clamp(4rem, 14.6vw, 13.25rem); margin-top: .06em; }
+.hero-eyebrow { font: 700 var(--text-label)/1 var(--font-mono); text-transform: uppercase; letter-spacing: .16em; margin: 0 0 1.5rem; position: relative; z-index: 2; color: #E10600; }
+.hero h1 { position: relative; z-index: 2; margin: 0 0 0 -.04em; font-weight: 900; line-height: .8; letter-spacing: -.02em; text-transform: uppercase; color: var(--ink); }
+.hero h1 span { display: block; font-size: clamp(5.5rem, 24vw, 21rem); }
+.hero h1 span + span { font-size: clamp(4rem, 16.4vw, 14.5rem); margin-top: .04em; }
 .hero-foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 3rem; margin-top: 3rem; padding-bottom: 10rem; }
 .hero-line { font: 500 clamp(1.25rem, 2vw, 1.75rem)/1.3 var(--font-ui); max-width: 26ch; margin: 0; }
 .hero-phase { font: var(--text-label)/1.6 var(--font-mono); margin: 0; max-width: 40ch; text-transform: uppercase; letter-spacing: .04em; }
-.hero-phase strong { background: var(--ink); color: var(--bg); padding: .2rem .45rem; margin: 0 .35rem; }
-.sun-disc { position: absolute; z-index: 1; right: -4%; top: 4%; width: clamp(14rem, 36vw, 34rem); aspect-ratio: 1; border-radius: 50%; background: #F5D9B8; mix-blend-mode: normal; opacity: .95; }
+.hero-phase strong { background: #E10600; color: #FFFFFF; padding: .2rem .45rem; margin: 0 .35rem; }
+.sun-disc { position: absolute; z-index: 1; right: -6%; top: 2%; width: clamp(14rem, 38vw, 36rem); aspect-ratio: 1; border-radius: 50%; background: #E10600; }
 .course-line { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 8rem; z-index: 1; }
-.course-line path { fill: #15110D; }
+.course-line path { fill: none; stroke: #E10600; stroke-width: 4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 
 /* ---------- Race tape ---------- */
-.race-tape { background: repeating-linear-gradient(-45deg, #15110D 0 18px, #F5D9B8 18px 36px); padding: .55rem 0; overflow: hidden; }
-.race-tape span { display: block; white-space: nowrap; width: max-content; background: #15110D; color: #F5EEE2; font: 700 .875rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: .2em; padding: .5rem 1.25rem; margin-left: 6vw; }
+.race-tape { background: #E10600; padding: .9rem 0; overflow: hidden; }
+.race-tape span { display: block; white-space: nowrap; width: max-content; color: #FFFFFF; font: 900 1.75rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .04em; margin-left: -1rem; }
 
 /* ---------- Countdown scoreboard ---------- */
 .countdown-band { padding: 4.5rem 0 5rem; }
@@ -53,7 +53,7 @@
 .section-head .eyebrow { grid-column: 1 / -1; }
 .section-head h2 { font-size: clamp(3.5rem, 10vw, 9.5rem); line-height: .82; font-weight: 900; letter-spacing: -.01em; }
 .section-head a { font: 600 var(--text-label)/1 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 2px solid var(--ink); }
-.section-head a:hover { background: var(--accent); border-color: var(--accent); color: #15110D; }
+.section-head a:hover { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
 
 /* ---------- The target, on orange ---------- */
 .target-band .eyebrow { font-weight: 600; }

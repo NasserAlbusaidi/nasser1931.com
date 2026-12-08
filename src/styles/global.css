@@ -1,23 +1,28 @@
 @import "tailwindcss";
 
 /* ============================================================
-   The Long Build — December 2026
-   A race kit for the road to IRONMAN Oman: sun-bleached sand, black ink, one hot race orange,
-   condensed bib numerals, and mono splits. Dark mode is the 04:30 start, not outer space.
+   The Long Build, race-day edition (8 December 2026)
+   Black, white and one red. Heavy italic condensed display type, condensed labels.
    ============================================================ */
 
-@theme {
-  --font-display: "Big Shoulders Display Variable", "Archivo Variable", system-ui, sans-serif;
-  --font-prose: "Literata Variable", Georgia, "Times New Roman", serif;
-  --font-ui: "Archivo Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
+/* Barlow Condensed italic, registered as an upright family so the `font` shorthand
+   (which resets font-style) still draws it slanted everywhere it is used. */
+@font-face { font-family: "Race Display"; font-style: normal; font-weight: 700; font-display: swap; src: url("../assets/fonts/barlow-condensed-latin-700-italic.woff2") format("woff2"); }
+@font-face { font-family: "Race Display"; font-style: normal; font-weight: 800; font-display: swap; src: url("../assets/fonts/barlow-condensed-latin-800-italic.woff2") format("woff2"); }
+@font-face { font-family: "Race Display"; font-style: normal; font-weight: 900; font-display: swap; src: url("../assets/fonts/barlow-condensed-latin-900-italic.woff2") format("woff2"); }
 
-  --color-bg: #F1EADD;
-  --color-surface: #FBF7EF;
-  --color-ink: #17130E;
-  --color-muted: #6A5F52;
-  --color-rule: #D8CDBB;
-  --color-mark: #FFD5C2;
+@theme {
+  --font-display: "Race Display", "Barlow Condensed", system-ui, sans-serif;
+  --font-prose: "Literata Variable", Georgia, "Times New Roman", serif;
+  --font-ui: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+
+  --color-bg: #0B0B0B;
+  --color-surface: #161616;
+  --color-ink: #FFFFFF;
+  --color-muted: #A3A3A3;
+  --color-rule: #2C2C2C;
+  --color-mark: #E10600;
 
   --spacing-2xs: 0.125rem;
   --spacing-xs: 0.25rem;
@@ -35,32 +40,30 @@
 }
 
 /* ============================================================
-   Theme variables. Day (sand) is the default; Pre-dawn is the dark alternative.
-   --accent is the race orange for fills and big numerals; --accent-ink is the
-   same hue dark enough for small text on the page background.
-   Sport colours: swim = sea, bike = race orange, run = date-palm gold.
+   Themes. Night (black) is the default; Day is white. One red in both.
+   Sport colours: swim = blue, bike = red, run = ink.
    ============================================================ */
 
-:root, html.light {
-  --bg: #F1EADD; --surface: #FBF7EF; --ink: #17130E; --muted: #6A5F52;
-  --rule: #D8CDBB; --mark: #FFD5C2; --on-mark: #17130E; --accent: #EC4E1C; --accent-ink: #B5360B;
-  --deep: #17130E; --paper-hover: #F6EFE3; --electric: #EC4E1C;
-  --swim: #0E7C86; --bike: #EC4E1C; --run: #C08A0B; --strength: #8A7F70;
-  color-scheme: light;
-}
-html.dark {
-  --bg: #110F0C; --surface: #1B1813; --ink: #F3ECDF; --muted: #A99D8B;
-  --rule: #342E25; --mark: #4A2416; --on-mark: #F3ECDF; --accent: #FF6A3D; --accent-ink: #FF8A63;
-  --deep: #0A0907; --paper-hover: #221E18; --electric: #FF6A3D;
-  --swim: #3DB6BF; --bike: #FF6A3D; --run: #E8B53A; --strength: #8F8473;
+:root, html.dark {
+  --bg: #0B0B0B; --surface: #161616; --ink: #FFFFFF; --muted: #A3A3A3;
+  --rule: #2C2C2C; --mark: #E10600; --on-mark: #FFFFFF; --accent: #E10600; --accent-ink: #FF4A3D;
+  --deep: #000000; --paper-hover: #1C1C1C; --electric: #E10600;
+  --swim: #1E9BF0; --bike: #E10600; --run: #FFFFFF; --strength: #6B6B6B;
   color-scheme: dark;
+}
+html.light {
+  --bg: #FFFFFF; --surface: #F3F3F3; --ink: #0B0B0B; --muted: #5A5A5A;
+  --rule: #DCDCDC; --mark: #E10600; --on-mark: #FFFFFF; --accent: #E10600; --accent-ink: #C40500;
+  --deep: #0B0B0B; --paper-hover: #F3F3F3; --electric: #E10600;
+  --swim: #0A7FCC; --bike: #E10600; --run: #0B0B0B; --strength: #9A9A9A;
+  color-scheme: light;
 }
 :root {
   --gutter: 2rem;
-  --text-label: .8125rem;
-  --text-body: 1rem;
-  --text-lead: 1.25rem;
-  --text-title: 1.625rem;
+  --text-label: .875rem;
+  --text-body: 1.0625rem;
+  --text-lead: 1.3125rem;
+  --text-title: 1.75rem;
   --text-heading: 3rem;
   --text-display: 5rem;
   --text-hero: 10rem;
@@ -74,8 +77,8 @@ html.dark {
 /* One label treatment across every page. */
 .eyebrow, .work-eyebrow, .intro-eyebrow, .interior-eyebrow,
 .section-heading h2, .work-section-heading h2, .interior-section-head h2 {
-  font-family: var(--font-mono); font-size: var(--text-label); font-weight: 400;
-  color: var(--muted); letter-spacing: .08em; text-transform: uppercase; line-height: 1.7;
+  font-family: var(--font-mono); font-size: var(--text-label); font-weight: 600;
+  color: var(--muted); letter-spacing: .1em; text-transform: uppercase; line-height: 1.7;
 }
 
 /* ============================================================
@@ -470,16 +473,21 @@ button {
 
 /* ============================================================
    Bands: full-bleed blocks that carry their own palette in both themes.
-   Ink = black with cream type and hot orange; Orange = race orange with black type.
    ============================================================ */
 .band-ink {
-  --bg: #15110D; --surface: #211B15; --ink: #F5EEE2; --muted: #ADA08D; --rule: #3B3229;
-  --mark: #4A2416; --on-mark: #F5EEE2; --accent: #FF5A26; --accent-ink: #FF8A63;
-  --swim: #3DB6BF; --bike: #FF5A26; --run: #F0B93A; --strength: #8F8473;
+  --bg: #000000; --surface: #141414; --ink: #FFFFFF; --muted: #A3A3A3; --rule: #2C2C2C;
+  --mark: #E10600; --on-mark: #FFFFFF; --accent: #E10600; --accent-ink: #FF4A3D;
+  --swim: #1E9BF0; --bike: #E10600; --run: #FFFFFF; --strength: #6B6B6B;
   background: var(--bg); color: var(--ink); color-scheme: dark;
 }
-.band-orange {
-  --bg: #EC4E1C; --surface: #F0653A; --ink: #15110D; --muted: #4A1E0B; --rule: rgba(21, 17, 13, .28);
-  --mark: #15110D; --on-mark: #EC4E1C; --accent: #15110D; --accent-ink: #15110D;
+.band-paper {
+  --bg: #FFFFFF; --surface: #F3F3F3; --ink: #0B0B0B; --muted: #5A5A5A; --rule: #DCDCDC;
+  --mark: #E10600; --on-mark: #FFFFFF; --accent: #E10600; --accent-ink: #C40500;
+  --swim: #0A7FCC; --bike: #E10600; --run: #0B0B0B; --strength: #9A9A9A;
   background: var(--bg); color: var(--ink); color-scheme: light;
+}
+.band-red {
+  --bg: #E10600; --surface: #C80500; --ink: #FFFFFF; --muted: rgba(255, 255, 255, .78); --rule: rgba(255, 255, 255, .35);
+  --mark: #000000; --on-mark: #FFFFFF; --accent: #000000; --accent-ink: #FFFFFF;
+  background: var(--bg); color: var(--ink); color-scheme: dark;
 }

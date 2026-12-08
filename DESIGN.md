@@ -22,14 +22,13 @@ Owner's decision, 8 December 2026: **weekly totals only** (hours, km and session
 
 ## Visual language
 
-- **Bold pass (8 Dec 2026, owner: "lets go for a bolder design"):** the homepage is a stack of full-bleed bands. Race-orange hero with the name at up to 19rem and a cream sun, a black course-profile silhouette, a striped race tape ("Swim 3.8 · Bike 180 · Run 42.2 …"), a black scoreboard band for the countdowns (up to 16rem numerals), a sand split board, a black season band, sand volume, an orange target band with "sub 6:00" at up to 21rem, sand results, black aid stations. The header sits on a black band with a 4px orange edge. `.band-ink` and `.band-orange` in `global.css` carry their own palettes in both themes. Interior section heads are display type, not labels.
+**Race-day edition (8 Dec 2026, owner: "I don't like the cream, scrams AI to me, why not go the IRONMAN look").** Black, white and one red, heavy italic condensed type. Inspired by race-day graphics; it must never copy IRONMAN's trademarks: no M-Dot, no IRONMAN logotype or brand assets, nothing that reads as an official IRONMAN page. Race names in plain text are fine.
 
-- **Type:** Big Shoulders Display (variable, 800-900, uppercase) for headings, bib numerals and times; Archivo for UI and body; IBM Plex Mono for labels, dates and splits; Literata stays for long-form prose. All self-hosted through Fontsource.
-- **Day (default):** sand #F1EADD, surface #FBF7EF, ink #17130E, muted #6A5F52, rule #D8CDBB, race orange #EC4E1C (fills and big numerals) with #B5360B for small orange text.
-- **04:30 (dark alternative):** #110F0C, surface #1B1813, ink #F3ECDF, orange #FF6A3D. The saved `np-theme` still wins; with nothing saved the site is Day.
-- **Sport colours:** swim = sea #0E7C86, bike = race orange, run = date-palm gold #C08A0B, strength = grey. Used by the split bars, volume bars and totals.
-- Heavy 3px ink rules under the header and section heads; thin rules between rows. Square corners. Eyebrows are mono, uppercase, tracked, in orange.
-- Nothing moves on its own. The sun is still the way into `/pluto`: nine knocks on it (`data-sun`, `knocker` from `src/lib/pluto.mjs`).
+- **Type:** Barlow Condensed italic 700-900 for headings, numerals and times, registered in `global.css` as the upright family "Race Display" (files in `src/assets/fonts/`) so the `font` shorthand cannot un-slant it. Barlow Condensed upright 500-700 for labels, eyebrows and data (`--font-mono` now points at it). Barlow for body. Literata for long-form prose.
+- **Night (default):** #0B0B0B, surface #161616, white type, muted #A3A3A3, red #E10600. **Day:** white, ink #0B0B0B, red #E10600 (#C40500 for small text). Saved `np-theme` still wins.
+- **Bands:** the homepage alternates full-bleed `.band-ink` (black), `.band-paper` (white) and `.band-red` (red, white type), defined in `global.css` with their own palettes in both themes. Hero black with a red sun and a red elevation line; a solid red race tape; white countdowns; black split board; white season; black volume; red target; white results; black aid stations. The header is black with a 4px red edge.
+- **Sport colours:** swim blue, bike red, run ink (white on black, black on white), strength grey.
+- Nothing moves on its own. The sun is still the way into `/pluto` (nine knocks, `data-sun`).
 - Links: internal →, external ↗, back ←. 44px targets, visible focus.
 
 ## Content and routes
