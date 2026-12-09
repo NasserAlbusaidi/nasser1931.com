@@ -19,7 +19,9 @@
     "test": "node --test",
     "preview": "astro preview",
     "astro": "astro",
-    "sync-training": "node scripts/sync-training.mjs"
+    "sync-training": "node scripts/sync-training.mjs",
+    "journal:new": "node scripts/new-journal-post.mjs",
+    "journal:workouts": "node scripts/sync-journal-workouts.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.4",

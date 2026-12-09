@@ -62,3 +62,17 @@
   .j-date { grid-column: 2; }
   .j-prose { font-size: var(--text-body); }
 }
+
+/* Workout card: a paragraph that is only an intervals.icu or Strava activity link (remark-workout.mjs) */
+.j-workout { margin: 2rem 0; font-family: var(--font-ui); }
+.j-workout a { display: flex; flex-direction: column; gap: .35rem; border-top: 6px solid var(--ink); border-bottom: 2px solid var(--ink); padding: .8rem 0 .9rem; color: var(--ink); }
+.j-workout.run a { border-top-color: var(--run); } .j-workout.bike a { border-top-color: var(--bike); } .j-workout.swim a { border-top-color: var(--swim); } .j-workout.strength a { border-top-color: var(--strength); }
+.j-workout a:hover { background: transparent; color: var(--ink); }
+.j-workout a:hover .j-workout-open { color: var(--accent); }
+.j-workout-kind { font-size: var(--text-label); font-weight: 700; color: var(--muted); }
+.j-workout-title { font-size: 1.6rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; }
+.j-workout dl { display: flex; flex-wrap: wrap; gap: .5rem 2.25rem; margin: .35rem 0 0; }
+.j-workout dl div { display: flex; flex-direction: column; }
+.j-workout dt { font-size: var(--text-label); color: var(--muted); font-weight: 500; }
+.j-workout dd { margin: 0; font-size: 2rem; font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+.j-workout-open { font-size: var(--text-label); font-weight: 700; margin-top: .4rem; }

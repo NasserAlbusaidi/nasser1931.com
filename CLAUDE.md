@@ -180,6 +180,13 @@ The previous `/reading` source used `src/data/reading.json`, synced from a Notio
 - **Page render:** `src/pages/reading/index.astro` reads the JSON, splits into Currently / Finished / Want to Read sections, and groups Finished by year. Ratings render as `N/5`; do not invent reviews or ratings.
 - **Setup (one-time):** create an internal integration at notion.so/my-integrations, share the Reading List page with the integration, set `NOTION_TOKEN` as a GitHub secret on this repo. The script reads `NOTION_READING_DB` env var to override the database id if it ever changes; default is the known id.
 
+## Journal
+
+`/journal` (9 December 2026, owner's request) is one post a week on the road to IRONMAN Oman: `src/pages/journal/` (poster layout in `src/styles/journal.css`), the `journal` collection, `/journal/rss.xml`, helpers in `src/lib/journal.mjs` (tested by `scripts/journal.test.mjs`). Labels: "Week 0" before 6 Dec 2026, "Prep 1"-"Prep 4" for the December block, then "Week N of 48" from Sunday 3 Jan 2027 (`labelFor`).
+
+- **Three ways to write one:** (1) Notion: a row in the Posts database with `Collection` = `journal` (optional `Label`, else derived from `Date`), published by the posts bot like any note; (2) by hand: `npm run journal:new -- "Title" "Summary"` creates today's file with the right label; (3) the owner's weekly recap scheduled task drafts one as a PR every Saturday evening.
+- **Workout cards:** a paragraph that is only a link to an intervals.icu activity (`https://intervals.icu/activities/i…`) or a Strava activity becomes a card (`src/lib/remark-workout.mjs`, journal files only). Link text, if any, is the card title. Numbers come from `src/data/journal-workouts.json`, written by `npm run journal:workouts` (`scripts/sync-journal-workouts.mjs`, also run by the posts bot every 30 min): date, sport, minutes, km, elevation and indoor only. A link with no data yet renders without numbers. intervals.icu pages need a login, so Strava links are the better click-through for readers.
+
 ## Writing posts from Notion (no-code authoring)
 
 Posts on `/stupidshit` can be authored entirely in Notion — no commits, no IDE. The pipeline mirrors Published rows of a Notion database into markdown files in the stupidshit content collection on every sync.

@@ -1,0 +1,13 @@
+{
+	"note": "Written by scripts/sync-journal-workouts.mjs. Public fields only: date, sport, minutes, km, elevation, indoor.",
+	"workouts": {
+		"i219463321": {
+			"date": "2026-12-07",
+			"sport": "run",
+			"minutes": 20,
+			"km": 2.7,
+			"elev": 15,
+			"indoor": false
+		}
+	}
+}
