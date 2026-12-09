@@ -13,7 +13,8 @@ export type FileChange = { path: string; text?: string; base64?: string; remove?
 export class GitHub {
 	constructor(private token: string) {}
 	private async call(path: string, init: RequestInit = {}) {
-		const res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
+		// No trailing slash: /repos/o/r/ is a 400 with no CORS headers, which the browser reports as "Failed to fetch".
+		const res = await fetch(`https://api.github.com/repos/${REPO}${path ? `/${path}` : ''}`, {
 			...init,
 			cache: 'no-store',
 			headers: { Authorization: `Bearer ${this.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(init.headers || {}) },
