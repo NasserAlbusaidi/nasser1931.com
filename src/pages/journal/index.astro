@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import OwnerLinks from '../../components/OwnerLinks.astro';
 import season from '../../data/season.json';
 import { shortLabel, daysBetween, isoDay } from '../../lib/journal.mjs';
 import '../../styles/journal.css';
@@ -28,6 +29,7 @@ const fmt = (d: Date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', mont
             {bRace && <p><span class="j-label">Days to {bRace.name.replace('IRONMAN ', '')}</span><br /><span class="j-big b">{daysBetween(today, bRace.date, bRace.start)}</span></p>}
           </div>
           <a class="j-feed" href="/journal/rss.xml">RSS feed</a>
+          <OwnerLinks />
         </div>
       </section>
       {posts.length ? <ol class="j-list">

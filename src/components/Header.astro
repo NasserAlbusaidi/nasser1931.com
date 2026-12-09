@@ -86,7 +86,9 @@ const { variant = 'cover' } = Astro.props;
 		.site-header { padding: .5rem var(--gutter) 0; }
 		.bar { flex-wrap: wrap; }
 		.header-context { margin-left: auto; }
-		.site-nav { order: 3; width: 100%; margin-left: -.6rem; justify-content: space-between; }
-		.site-nav :global(a) { padding: 0 .6rem; }
+		/* One row that scrolls sideways, instead of a ragged second line. */
+		.site-nav { order: 3; width: calc(100% + 2 * var(--gutter)); margin: 0 calc(var(--gutter) * -1); padding: 0 calc(var(--gutter) - .6rem); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0; }
+		.site-nav::-webkit-scrollbar { display: none; }
+		.site-nav :global(a) { padding: 0 .6rem; white-space: nowrap; flex: none; }
 	}
 </style>

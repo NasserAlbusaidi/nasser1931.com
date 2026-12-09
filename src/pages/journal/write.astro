@@ -39,13 +39,24 @@ const data = { recent, workouts: (workouts as any).workouts ?? {}, races: season
         <button type="button" class="je-link" data-act="reset">Use a different token</button>
       </section>
 
+      <section class="je-home" data-view="list" hidden>
+        <div class="je-home-head">
+          <h1>Your posts</h1>
+          <button type="button" class="primary je-new" data-act="new">+ New post</button>
+        </div>
+        <p class="je-status-list" role="status"></p>
+        <ol class="je-posts"></ol>
+        <p class="je-foot"><a href="/journal">Open the journal ↗</a> <button type="button" class="je-link" data-act="lock">Lock the editor</button></p>
+      </section>
+
       <section class="je-app" data-view="editor" hidden>
         <div class="je-bar">
-          <select name="file" aria-label="Post"><option value="">New post</option></select>
+          <button type="button" class="je-link" data-act="posts">← All posts</button>
           <span class="je-status" role="status"></span>
+          <button type="button" class="je-danger" data-act="delete" hidden>Delete</button>
+          <a class="je-view" data-view-link hidden target="_blank" rel="noopener">View ↗</a>
           <button type="button" data-act="draft">Save draft</button>
           <button type="button" class="primary" data-act="publish">Publish</button>
-          <button type="button" class="je-link" data-act="lock">Lock</button>
         </div>
         <div class="je-meta">
           <label class="wide">Title<input name="title" /></label>

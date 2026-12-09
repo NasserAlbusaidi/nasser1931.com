@@ -1,0 +1,22 @@
+---
+// Links only the owner sees: shown when this browser holds the journal
+// editor's encrypted token (src/scripts/journal-editor/vault.ts). Visitors get
+// nothing; the editor itself is still PIN-locked, so this is convenience, not security.
+interface Props { edit?: string; }
+const { edit } = Astro.props;
+---
+<p class="owner-links" data-owner hidden>
+	{edit && <a href={`/journal/write?edit=${encodeURIComponent(edit)}`}>Edit this post</a>}
+	<a href="/journal/write?new">+ New post</a>
+	<a href="/journal/write">All posts</a>
+</p>
+<script is:inline>
+	try { if (localStorage.getItem('np-journal-vault')) document.querySelectorAll('[data-owner]').forEach((el) => (el.hidden = false)); } catch {}
+</script>
+<style>
+	.owner-links { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 0; }
+	.owner-links[hidden] { display: none; }
+	.owner-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .8rem; border: 2px solid var(--ink); font: 800 .875rem/1 var(--font-ui); color: var(--ink); text-decoration: none; }
+	.owner-links a:first-child { background: var(--accent); border-color: var(--accent); color: #fff; }
+	.owner-links a:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+</style>
