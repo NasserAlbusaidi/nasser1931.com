@@ -10,6 +10,8 @@ Personal home for software, racing, reading, and experiments. Astro static build
 
 Read **DESIGN.md** before visual changes. The current direction (8 December 2026, owner's request) is a Swiss race poster: white paper by default (dark is the same poster white on black, kept for a saved `np-theme`), Inter Tight everywhere except Literata for long-form prose, black ink, signal red `--accent`, and the sport colours `--swim`, `--bike`, `--run`, `--strength` in `global.css`. Big numerals, hard 2px and 6px rules, square corners, sentence-case labels, no monospace eyebrows. Copy is plain labels and facts: no taglines, slogans or commentary. The homepage (`src/pages/index.astro`, `src/styles/home.css`) is the poster: the days to the A race as the hero numeral with a live clock, the B race beside it, the A race's legs drawn to scale, a season line from today to the A race, the training calendar, hours per week and bike intensity, the race table, then projects, notes, reading and the latest sky photo. The other pages inherit the tokens but keep their own layouts for now. Preserve existing data syncs, URLs (and the redirects for retired ones), and Firebase architecture.
 
+**Journal public data rule (owner, 9 Dec 2026):** /journal posts show weekly totals, races, countdowns, the scale-weight number (just the number, never why it moved) and test results the owner chooses to share. Never heart rate, HRV, sleep, power zones, nutrition, medication, injury detail or locations.
+
 ## Stack
 
 - **Framework:** Astro 6 (blog template, heavily customized).
@@ -71,6 +73,7 @@ src/
 ├── consts.ts                  ← SITE_TITLE, SITE_DESCRIPTION
 ├── pages/
 │   ├── index.astro            ← home page: the orrery hero, "In orbit now", one section per planet, the sky closing
+│   ├── journal/               ← /journal: one post a week on the road to IRONMAN Oman (+ /journal/rss.xml)
 │   ├── builds/                ← /builds (Projects)
 │   ├── races/                 ← /races: Mars and its moons, the build-up ladder, the race log
 │   ├── stupidshit/            ← /stupidshit index + dynamic [...slug] route
@@ -79,6 +82,7 @@ src/
 │   ├── fogofwar.astro         ← /fogofwar: the torch-ship game in development (facts from its README, FWO-090 renders, PDC clips, Hellas night lights, its tools; the game repo is private, so no source link)
 │   └── pluto.astro            ← /pluto, the hidden room (see Hidden room below)
 ├── content/
+│   ├── journal/               ← weekly posts (schema: title, summary, date, label like "Week 0" / "Prep 1" / "Week 3 of 48", optional tags[]); drafted by the owner's weekly recap, shipped by PR
 │   ├── stupidshit/            ← /stupidshit entries (zod schema: title, summary, date, optional tags[], optional notion_id)
 │   └── sky/<slug>/            ← index.md + photo.jpg per sky photo (written by npm run add-photo)
 ├── layouts/

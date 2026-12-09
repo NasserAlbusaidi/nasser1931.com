@@ -1,0 +1,17 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import Entry from '../../layouts/Entry.astro';
+
+export async function getStaticPaths() {
+	const entries = await getCollection('journal');
+	return entries.map((entry) => ({ params: { slug: entry.id }, props: entry }));
+}
+
+type Props = CollectionEntry<'journal'>;
+const entry = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Entry title={`${entry.data.label}: ${entry.data.title}`} summary={entry.data.summary} date={entry.data.date} eyebrow="Journal" backHref="/journal" backLabel="All weeks">
+	<Content />
+</Entry>

@@ -46,4 +46,19 @@ const sky = defineCollection({
 	}),
 });
 
-export const collections = { stupidshit, sky };
+// The road to IRONMAN Oman, one post a week. Public rule (owner, 8-9 Dec 2026):
+// weekly totals, races, countdowns, test results and the scale-weight number.
+// Never heart rate, HRV, sleep, power zones, nutrition, medication, injury detail or locations.
+const journal = defineCollection({
+	loader: glob({ base: './src/content/journal', pattern: '**/*.{md,mdx}' }),
+	schema: z.object({
+		title: z.string(),
+		summary: z.string(),
+		date: z.coerce.date(),
+		// "Week 0", "Prep 1".."Prep 4", then "Week N of 48" from 3 Jan 2027.
+		label: z.string(),
+		tags: z.array(z.string()).optional(),
+	}),
+});
+
+export const collections = { stupidshit, sky, journal };
