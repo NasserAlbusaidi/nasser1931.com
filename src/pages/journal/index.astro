@@ -1,0 +1,26 @@
+---
+// /journal: the road to IRONMAN Oman, one post a week. See the public rule in content.config.ts.
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import EntryIndex from '../../components/EntryIndex.astro';
+const entries = (await getCollection('journal')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = entries.map(entry => ({ ...entry.data, title: `${entry.data.label}: ${entry.data.title}`, href: `/journal/${entry.id}` }));
+---
+<!doctype html>
+<html lang="en">
+  <head><BaseHead title="Journal — Nasser Al Busaidi" description="The road to IRONMAN Oman, one week at a time. Good weeks and shit ones." /></head>
+  <body>
+    <Header />
+    <main id="main-content" tabindex="-1" class="interior">
+      <PageIntro title="Journal" eyebrow="The long build, weekly" description="The road to IRONMAN Oman, one week at a time. Good weeks and shit ones." meta={`${entries.length} ${entries.length === 1 ? 'week' : 'weeks'} logged`} />
+      <section aria-labelledby="journal-title">
+        <div class="interior-section-head"><h2 id="journal-title">Every week</h2><a href="/journal/rss.xml">Follow via RSS <span aria-hidden="true">→</span></a></div>
+        {posts.length ? <EntryIndex entries={posts} /> : <p class="interior-empty">Week 0 is on its way.</p>}
+      </section>
+    </main>
+    <Footer />
+  </body>
+</html>

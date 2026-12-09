@@ -10,7 +10,7 @@ Personal home for software, racing, reading, and experiments. Astro static build
 
 Read **DESIGN.md** before visual changes. The current direction is **"The Long Build"** (8 December 2026): the site as a race kit for the road to IRONMAN Oman (Dec 2027) via IRONMAN 70.3 Salalah (Oct 2027). Race-day look: black, white and one red (#E10600), Barlow Condensed italic display ("Race Display" in global.css), Barlow body, condensed labels. Night (black) is the default theme, Day is white; a saved `np-theme` still wins. Inspired by race-day graphics, never IRONMAN's trademarks (no M-Dot, logotype or brand assets). The September 2026 space orrery (three.js, planets, Mars moons, "In orbit now") was removed in this redesign. Preserve existing data syncs, URLs (and the redirects for retired ones), and Firebase architecture.
 
-**Public training data rule (owner, 8 Dec 2026):** weekly totals only (hours, km, sessions per sport; strength as sessions + hours), the season plan's phases/gates/planned hours, countdowns, race results. Never heart rate, power, load, HRV, sleep, weight, nutrition, medication or other health numbers, and never a per-session log. `scripts/training.test.mjs` enforces the shape of `training.json`.
+**Public training data rule (owner, 8 Dec 2026):** weekly totals only (hours, km, sessions per sport; strength as sessions + hours), the season plan's phases/gates/planned hours, countdowns, race results. Never heart rate, power, load, HRV, sleep, weight, nutrition, medication or other health numbers, and never a per-session log. `scripts/training.test.mjs` enforces the shape of `training.json`. Exception (owner, 9 Dec 2026): /journal posts may state the scale-weight number (just the number, never why it moved), and test results the owner chooses to share.
 
 ## Stack
 
@@ -75,6 +75,7 @@ src/
 ├── pages/
 │   ├── index.astro            ← home page: bib hero + countdowns, split board, season map, weekly volume, Salalah target, results, aid stations, sky closing
 │   ├── training/              ← /training: the season, recent weeks, totals, every week
+│   ├── journal/               ← /journal: one post a week on the road to IRONMAN Oman (+ /journal/rss.xml)
 │   ├── builds/                ← /builds (Projects)
 │   ├── races/                 ← /races: Mars and its moons, the build-up ladder, the race log
 │   ├── stupidshit/            ← /stupidshit index + dynamic [...slug] route
@@ -83,6 +84,7 @@ src/
 │   ├── fogofwar.astro         ← /fogofwar: the torch-ship game in development (facts from its README, FWO-090 renders, PDC clips, Hellas night lights, its tools; the game repo is private, so no source link)
 │   └── pluto.astro            ← /pluto, the hidden room (see Hidden room below)
 ├── content/
+│   ├── journal/               ← weekly posts (schema: title, summary, date, label like "Week 0" / "Prep 1" / "Week 3 of 48", optional tags[]); drafted by the owner's weekly recap, shipped by PR
 │   ├── stupidshit/            ← /stupidshit entries (zod schema: title, summary, date, optional tags[], optional notion_id)
 │   └── sky/<slug>/            ← index.md + photo.jpg per sky photo (written by npm run add-photo)
 ├── layouts/

@@ -3,8 +3,8 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-interface Props { title: string; summary: string; date: Date; eyebrow: string; play?: string; cover?: string; coverAlt?: string; }
-const { title, summary, date, eyebrow, play, cover, coverAlt } = Astro.props;
+interface Props { title: string; summary: string; date: Date; eyebrow: string; play?: string; cover?: string; coverAlt?: string; backHref?: string; backLabel?: string; }
+const { title, summary, date, eyebrow, play, cover, coverAlt, backHref = '/stupidshit', backLabel = 'All notes' } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -14,7 +14,7 @@ const { title, summary, date, eyebrow, play, cover, coverAlt } = Astro.props;
     <main id="main-content" tabindex="-1" class="entry-page">
       <article>
         <header class="entry-head">
-          <a class="entry-back" href="/stupidshit">← All notes</a>
+          <a class="entry-back" href={backHref}>← {backLabel}</a>
           <div class="entry-meta"><span>{eyebrow} /</span><FormattedDate date={date} /></div>
           <h1>{title}</h1>
           <p class="entry-summary">{summary}</p>
@@ -22,7 +22,7 @@ const { title, summary, date, eyebrow, play, cover, coverAlt } = Astro.props;
         </header>
         {cover && <figure class="entry-cover">{play ? <a href={play} tabindex="-1" aria-hidden="true"><img src={cover} alt="" width="1200" height="750" loading="eager" decoding="async" /></a> : <img src={cover} alt={coverAlt ?? ''} width="1200" height="750" loading="eager" decoding="async" />}{coverAlt && <figcaption>{coverAlt}</figcaption>}</figure>}
         <div class="entry-prose"><slot /></div>
-        <footer class="entry-foot"><span>Nasser Al Busaidi</span><a href="/stupidshit"><span aria-hidden="true">←</span> Back to {eyebrow.toLowerCase()}</a></footer>
+        <footer class="entry-foot"><span>Nasser Al Busaidi</span><a href={backHref}><span aria-hidden="true">←</span> Back to {eyebrow.toLowerCase()}</a></footer>
       </article>
     </main>
     <Footer />
@@ -55,7 +55,8 @@ const { title, summary, date, eyebrow, play, cover, coverAlt } = Astro.props;
   .entry-prose :global(li) { margin: .4em 0; }
   .entry-prose :global(blockquote) { border-color: var(--accent); color: var(--muted); }
   .entry-prose :global(pre) { overflow-x: auto; font-size: var(--text-label); }
-  .entry-prose :global(table) { display: block; overflow-x: auto; }
+  .entry-prose :global(table) { display: block; overflow-x: auto; font-family: var(--font-mono); font-size: var(--text-label); border-collapse: collapse; margin-block: 1.5rem; }
+  .entry-prose :global(th), .entry-prose :global(td) { border-bottom: 1px solid var(--rule); padding: .5rem 1rem .5rem 0; text-align: left; vertical-align: top; }
   .entry-prose :global(.stats) { font-family: var(--font-mono); font-size: var(--text-label); color: var(--muted); border: 1px solid var(--rule); background: var(--surface); padding: 1.25rem; margin-block: 1.5rem; }
   .entry-foot { max-width: 680px; margin: 3rem auto 0; padding-top: 1.5rem; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: var(--text-label); color: var(--muted); }
   .entry-foot a { min-height: 44px; display: inline-flex; align-items: center; gap: .5rem; padding-block: .5rem; text-decoration: none; }
