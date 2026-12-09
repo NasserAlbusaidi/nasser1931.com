@@ -23,7 +23,8 @@ let gh: GitHub | null = null;
 let current: string | null = null; // repo path of the post being edited
 const pendingImages = new Map<string, { base64: string; url: string }>(); // repo path -> data, until saved
 const known: Record<string, any> = { ...data.workouts };
-for (const s of data.recent) known[s.id] = { date: s.date, sport: s.sport, minutes: s.minutes, km: s.km == null ? null : Math.round(s.km * 10) / 10, elev: s.elev, indoor: s.indoor };
+// Synced entries win (they carry the speed profile and splits); training.json only fills in new ones.
+for (const s of data.recent) if (!known[s.id]) known[s.id] = { date: s.date, sport: s.sport, minutes: s.minutes, km: s.km == null ? null : Math.round(s.km * 10) / 10, elev: s.elev, indoor: s.indoor };
 
 // ---------- Lock ----------
 

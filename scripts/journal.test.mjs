@@ -66,3 +66,38 @@ test('postFile', () => {
 	assert.equal(postFile('2026-12-12', 'Calves: 1, me: 0'), '2026-12-12-calves-1-me-0.md');
 	assert.equal(postFile('2026-12-12', ''), '2026-12-12-week.md');
 });
+
+import { publicProfile } from '../src/lib/journal.mjs';
+
+const fakeRun = () => {
+	const distance = [], time = [], altitude = [], heartrate = [], latlng = [];
+	for (let t = 0; t <= 1500; t += 5) { distance.push(t * 3); time.push(t); altitude.push(20 + Math.sin(t / 100) * 5); heartrate.push(140); latlng.push([23.5, 58.4]); }
+	return [{ type: 'distance', data: distance }, { type: 'time', data: time }, { type: 'altitude', data: altitude }, { type: 'heartrate', data: heartrate }, { type: 'latlng', data: latlng }];
+};
+
+test('publicProfile keeps speed, elevation and splits only', () => {
+	const p = publicProfile(fakeRun(), 'run', false);
+	assert.equal(p.speed.length, 60);
+	assert.ok(p.speed.every((v) => v === 10.8));
+	assert.equal(p.elev.length, 60);
+	assert.equal(p.split_m, 1000);
+	assert.deepEqual(p.splits.slice(0, 4), [333, 333, 333, 333]);
+	assert.deepEqual(Object.keys(p).sort(), ['elev', 'speed', 'split_m', 'splits']);
+	assert.doesNotMatch(JSON.stringify(p), /58\.4|140/);
+});
+
+test('publicProfile: indoor drops elevation, strength and empty streams give null', () => {
+	assert.equal(publicProfile(fakeRun(), 'run', true).elev, undefined);
+	assert.equal(publicProfile(fakeRun(), 'strength'), null);
+	assert.equal(publicProfile([], 'run'), null);
+	assert.equal(publicProfile(null, 'bike'), null);
+});
+
+test('workoutCard embeds the profile and splits', () => {
+	const w = { date: '2026-12-07', sport: 'run', minutes: 25, km: 4.5, elev: 15, indoor: false, profile: publicProfile(fakeRun(), 'run') };
+	const html = workoutCard({ url: 'https://intervals.icu/activities/i1', title: '', w });
+	assert.match(html, /<svg class="j-wp"/);
+	assert.match(html, /Km splits/);
+	assert.match(html, /5:33/);
+	assert.match(html, /<a class="j-workout-open" href="https:\/\/intervals.icu\/activities\/i1"/);
+});

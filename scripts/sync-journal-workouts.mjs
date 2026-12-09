@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Finds workout links (intervals.icu or Strava activity URLs) in the journal
 // posts and writes their public numbers to src/data/journal-workouts.json:
-// date, sport, minutes, km, elevation gain, indoor. Nothing else leaves
+// date, sport, minutes, km, elevation gain, indoor, and a speed/elevation
+// profile with splits (publicProfile: no GPS, HR, power). Nothing else leaves
 // intervals.icu. Strava links are matched through intervals.icu's strava_id.
 // Idempotent: writes only on change. Env: INTERVALS_API_KEY, INTERVALS_ATHLETE_ID.
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseWorkoutUrl, publicWorkout } from '../src/lib/journal.mjs';
+import { parseWorkoutUrl, publicWorkout, publicProfile } from '../src/lib/journal.mjs';
 
 const ATHLETE_ID = (process.env.INTERVALS_ATHLETE_ID || process.env.VITE_INTERVALS_ATHLETE_ID || '').trim();
 const API_KEY = (process.env.INTERVALS_API_KEY || process.env.VITE_INTERVALS_API_KEY || '').trim();
@@ -51,7 +52,18 @@ const stravaLookup = async (id) => {
 for (const [key, p] of wanted) {
 	try {
 		const a = p.source === 'intervals' ? await get(`${BASE}/activity/${p.id}`) : await stravaLookup(p.id);
-		if (a) workouts[key] = publicWorkout(a);
+		if (a) {
+			const w = publicWorkout(a);
+			try {
+				const streams = await get(`${BASE}/activity/${a.id}/streams?types=distance,time,velocity_smooth,altitude`);
+				const profile = publicProfile(streams, w.sport, w.indoor);
+				if (profile) w.profile = profile;
+			} catch (e) {
+				console.warn(`${key} streams: ${e.message}`);
+				if (prev.workouts?.[key]?.profile) w.profile = prev.workouts[key].profile;
+			}
+			workouts[key] = w;
+		}
 		else if (prev.workouts?.[key]) workouts[key] = prev.workouts[key];
 		else console.warn(`No activity found for ${key}`);
 	} catch (e) {
