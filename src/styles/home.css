@@ -159,3 +159,45 @@ html.dark .dark-band { background: var(--surface); }
 .chip-card dl { display: grid; grid-template-columns: auto 1fr; gap: .15rem 1rem; margin: 0; font-size: var(--text-label); }
 .chip-card dt { color: var(--muted); }
 .chip-card dd { margin: 0; text-align: right; font-weight: 700; }
+
+/* Journal: the latest post, big, then the few before it */
+.jr { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem 3rem; align-items: start; }
+.jr-latest { display: flex; gap: 1.5rem; align-items: flex-start; color: var(--ink); border-top: 6px solid var(--ink); padding-top: 1rem; }
+.jr-latest:hover { background: transparent; color: var(--ink); }
+.jr-latest:hover strong { color: var(--accent); }
+.jr-tag { font-size: clamp(5rem, 11vw, 9rem); font-weight: 900; line-height: .78; letter-spacing: -0.065em; color: var(--accent); flex: none; }
+.jr-tag.accent-blue { color: var(--swim); } .jr-tag.accent-ink { color: var(--ink); }
+.jr-text { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.jr-meta { font-size: var(--text-label); font-weight: 600; color: var(--muted); }
+.jr-text strong { font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+.jr-sum { color: var(--muted); max-width: 48ch; }
+.jr-read { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; margin-top: .3rem; }
+.jr-older { list-style: none; margin: 0; padding: 0; border-top: 6px solid var(--ink); }
+.jr-older li { border-bottom: 1px solid var(--rule); }
+.jr-older a { display: flex; flex-direction: column; padding: .6rem 0; min-height: 44px; color: var(--ink); }
+.jr-older a:hover { background: transparent; color: var(--accent); }
+.jr-older span { font-size: var(--text-label); color: var(--muted); font-weight: 600; }
+.jr-older strong { font-size: var(--text-lead); font-weight: 800; }
+@media (max-width: 720px) {
+  .jr { grid-template-columns: minmax(0, 1fr); }
+  .jr-latest { gap: 1rem; }
+}
+
+/* Phones */
+.swipe-hint { display: none; }
+.bar-labels i { font-style: normal; }
+@media (max-width: 720px) {
+  /* Calendar: the week column stays put while the days scroll */
+  .cal { min-width: 760px; }
+  .cal thead th:first-child, .cal tbody th { position: sticky; left: 0; z-index: 2; background: var(--bg); }
+  .cal thead th:first-child { width: 3.75rem; }
+  .swipe-hint { display: block; font-size: var(--text-label); font-weight: 700; margin: 0 0 .5rem; }
+  /* Hours per week: month only where it changes, so nothing gets clipped */
+  .bar-labels i:not(.keep) { display: none; }
+  .bar-labels span { overflow: visible; }
+  /* Races: date, race and finish time; the splits live on /races */
+  .results-table { min-width: 0; }
+  .results-table th:nth-child(n+3):not(:last-child), .results-table td:nth-child(n+3):not(:last-child) { display: none; }
+  .results-table .date { font-size: .8125rem; }
+  .results-table .total { font-size: 1.3rem; }
+}

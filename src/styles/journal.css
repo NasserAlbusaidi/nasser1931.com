@@ -6,7 +6,7 @@
 
 /* Index hero */
 .j-hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 2.5rem; padding-top: clamp(.5rem, 2vw, 1.5rem); }
-.j-hero h1 { flex: 3 1 30rem; margin: 0 0 0 -.04em; font-size: clamp(5.5rem, 19vw, 17rem); font-weight: 900; line-height: .8; letter-spacing: -0.06em; }
+.j-hero h1 { flex: 3 1 30rem; margin: 0; font-size: clamp(5.5rem, 19vw, 17rem); font-weight: 900; line-height: .8; letter-spacing: -0.06em; }
 .j-side { flex: 1 1 17rem; display: flex; flex-direction: column; gap: 1rem; padding-bottom: .75rem; }
 .j-side p { margin: 0; }
 .j-label { font-size: var(--text-label); font-weight: 600; }

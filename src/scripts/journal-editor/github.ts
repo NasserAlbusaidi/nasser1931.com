@@ -33,6 +33,11 @@ export class GitHub {
 		const r = await this.call(`contents/${DIR}?ref=${BRANCH}`);
 		return (r || []).filter((f: any) => /\.mdx?$/.test(f.name)).sort((a: any, b: any) => b.name.localeCompare(a.name));
 	}
+	/** Files directly under a folder ([] if it does not exist). */
+	async files(dir: string): Promise<{ name: string; path: string }[]> {
+		const r = await this.call(`contents/${dir}?ref=${BRANCH}`);
+		return Array.isArray(r) ? r.filter((f: any) => f.type === 'file') : [];
+	}
 	async read(path: string): Promise<string | null> {
 		const r = await this.call(`contents/${path}?ref=${BRANCH}`);
 		return r ? b64ToUtf8(r.content) : null;

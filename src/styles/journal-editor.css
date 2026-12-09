@@ -44,3 +44,35 @@
   .je-preview { border: 0; border-top: 2px solid var(--ink); padding: 1rem 0 0; position: static; max-height: none; }
   .je-meta { grid-template-columns: 1fr 1fr; }
 }
+
+/* Post list: the editor's home. New, edit, view, delete. */
+.je-home { margin: 2rem 0 3rem; }
+.je-home-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; border-bottom: 6px solid var(--ink); padding-bottom: 1rem; }
+.je-home-head h1 { font-size: clamp(3rem, 8vw, 6rem); font-weight: 900; letter-spacing: -0.05em; line-height: .9; margin: 0; }
+.je .je-new { min-height: 56px; font-size: 1.125rem; padding: 0 1.5rem; }
+.je-status-list { min-height: 1.4em; margin: .75rem 0 0; font-weight: 700; color: var(--muted); }
+.je-status-list a { text-decoration: underline; }
+.je-posts { list-style: none; padding: 0; margin: 0; }
+.je-post { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; gap: .5rem 1.5rem; align-items: center; border-bottom: 2px solid var(--ink); padding: 1rem 0; }
+.je-post.unsaved { border-bottom-style: dashed; }
+.je-num { font-size: 3rem; font-weight: 900; line-height: .85; letter-spacing: -0.05em; color: var(--accent); }
+.je-post strong { display: block; font-size: 1.5rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; }
+.je-post small { display: block; margin-top: .3rem; font-size: var(--text-label); color: var(--muted); }
+.je-post em { color: var(--accent); font-style: normal; font-weight: 700; }
+.je-state { display: inline-block; font-weight: 800; padding: 0 .4rem; margin-right: .3rem; color: #fff; background: var(--ink); }
+.je-state.live { background: var(--accent); }
+.je-state.draft { background: transparent; color: var(--ink); outline: 2px dashed var(--ink); outline-offset: -2px; }
+.je-acts { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: flex-end; }
+.je-acts a, .je-view { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; font-weight: 800; font-size: .9375rem; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
+.je .je-danger { border-color: var(--accent); color: var(--accent); }
+.je .je-danger:hover, .je .je-danger.armed { background: var(--accent); color: #fff; }
+.je-foot { margin-top: 1.5rem; display: flex; gap: 1.5rem; align-items: center; font-weight: 700; }
+.je-foot a { text-decoration: underline; text-decoration-thickness: 2px; }
+
+@media (max-width: 720px) {
+  .je-post { grid-template-columns: 3.5rem minmax(0, 1fr); }
+  .je-acts { grid-column: 1 / -1; justify-content: flex-start; }
+  .je-num { font-size: 2.25rem; }
+  .je-bar { gap: .4rem; }
+  .je-bar .je-status { order: 9; flex-basis: 100%; }
+}

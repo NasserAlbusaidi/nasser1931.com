@@ -5,14 +5,15 @@ import { micromark } from 'micromark';
 import { gfm, gfmHtml } from 'micromark-extension-gfm';
 import { hasVault, store, unlock, forget } from './vault';
 import { GitHub, DIR, MEDIA, WORKOUTS, type FileChange } from './github';
-import { labelFor, shortLabel, daysBetween, parseWorkoutUrl, workoutCard, toMarkdown, parseMarkdown, postFile } from '../../lib/journal.mjs';
+import { labelFor, shortLabel, daysBetween, parseWorkoutUrl, workoutCard, toMarkdown, parseMarkdown as parseMd, postFile } from '../../lib/journal.mjs';
+const parseMarkdown = (t: string) => parseMd(t) as { meta: Record<string, any>; body: string };
 
 type Session = { id: string; date: string; sport: string; minutes: number; km: number | null; elev: number | null; indoor: boolean | null };
 const root = document.querySelector<HTMLElement>('.je')!;
 const data = JSON.parse(root.dataset.editor || '{}') as { recent: Session[]; workouts: Record<string, any>; races: { priority: string; name: string; date: string; start: string }[] };
 const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector(sel) as unknown as T;
 const field = (name: string) => root.querySelector(`[name="${name}"]`) as HTMLInputElement;
-const views = ['setup', 'pin', 'editor'] as const;
+const views = ['setup', 'pin', 'list', 'editor'] as const;
 const show = (v: (typeof views)[number]) => views.forEach((x) => ($(`[data-view="${x}"]`).hidden = x !== v));
 const msg = (view: string, text: string) => ($(`[data-view="${view}"] .je-msg`).textContent = text);
 const status = (html: string) => ($('.je-status').innerHTML = html);
@@ -51,6 +52,10 @@ root.addEventListener('click', async (e) => {
 		} catch { show('setup'); msg('setup', 'Ten wrong PINs: the token was wiped. Set it up again.'); }
 	} else if (act === 'reset') { forget(); show('setup'); }
 	else if (act === 'lock') { gh = null; show('pin'); msg('pin', ''); }
+	else if (act === 'posts') showList();
+	else if (act === 'new') { newPost(); show('editor'); setUrl('new'); }
+	else if (act === 'edit') openPost((e.target as HTMLElement).closest<HTMLElement>('[data-path]')!.dataset.path!);
+	else if (act === 'delete') confirmDelete((e.target as HTMLElement).closest<HTMLButtonElement>('[data-act]')!, (e.target as HTMLElement).closest<HTMLElement>('[data-path]')?.dataset.path ?? current);
 	else if (act === 'draft') save(true);
 	else if (act === 'publish') save(false);
 	else if (act === 'workout') openPicker();
@@ -62,20 +67,95 @@ field('unlock').addEventListener('keydown', (e) => { if (e.key === 'Enter') ($('
 
 async function open(token: string) {
 	gh = new GitHub(token);
-	show('editor');
-	await loadList();
-	if (!current) newPost();
+	const q = new URLSearchParams(location.search);
+	const edit = q.get('edit');
+	if (edit && /^[\w.-]+$/.test(edit)) return openPost(`${DIR}/${edit}.md`);
+	if (q.has('new')) { newPost(); show('editor'); return; }
+	showList();
 }
 
 // ---------- Posts ----------
 
-async function loadList(select?: string) {
-	const sel = field('file') as unknown as HTMLSelectElement;
+const slugOf = (path: string) => path.split('/').pop()!.replace(/\.mdx?$/, '');
+/** Keep the address bar on what is open, so a reload or a bookmark lands back here. */
+function setUrl(mode: 'list' | 'new' | string) {
+	const url = mode === 'list' ? location.pathname : mode === 'new' ? `${location.pathname}?new` : `${location.pathname}?edit=${encodeURIComponent(mode)}`;
+	history.replaceState(null, '', url);
+}
+const fmtDay = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`)) : d);
+
+async function showList() {
+	show('list');
+	setUrl('list');
+	current = null;
+	const box = $('.je-posts');
+	const note = (t: string) => ($('.je-status-list').innerHTML = t);
+	note('Loading posts…');
 	try {
 		const files = await gh!.list();
-		sel.innerHTML = '<option value="">New post</option>' + files.map((f) => `<option value="${esc(f.path)}">${esc(f.name.replace(/\.mdx?$/, ''))}</option>`).join('');
-		if (select) sel.value = select;
-	} catch (err) { status(`Could not list posts: ${esc((err as Error).message)}`); }
+		const posts = await Promise.all(files.map(async (f) => ({ path: f.path, ...parseMarkdown((await gh!.read(f.path)) ?? '') })));
+		posts.sort((a, b) => String(b.meta.date).localeCompare(String(a.meta.date)) || b.path.localeCompare(a.path));
+		const fresh = localStorage.getItem('np-journal-draft:new');
+		note(posts.length ? '' : 'No posts yet.');
+		box.innerHTML = (fresh ? `<li class="je-post unsaved" data-path=""><span class="je-num">+</span><div><strong>Unsaved new post</strong><small>Only in this browser</small></div><div class="je-acts"><button type="button" data-act="new">Continue</button></div></li>` : '')
+			+ posts.map(({ path, meta }) => {
+				const live = !meta.draft;
+				const local = localStorage.getItem(`np-journal-draft:${path}`) ? ' · <em>unsaved changes here</em>' : '';
+				return `<li class="je-post" data-path="${esc(path)}">
+					<span class="je-num">${esc(shortLabel(meta.label || labelFor(meta.date || today())))}</span>
+					<div><strong>${esc(meta.title || slugOf(path))}</strong><small><span class="je-state ${live ? 'live' : 'draft'}">${live ? 'Live' : 'Draft'}</span> ${esc(meta.label || '')} · ${esc(fmtDay(meta.date || ''))}${local}</small></div>
+					<div class="je-acts">
+						<button type="button" class="primary" data-act="edit">Edit</button>
+						${live ? `<a href="/journal/${esc(slugOf(path))}" target="_blank" rel="noopener">View ↗</a>` : ''}
+						<button type="button" class="je-danger" data-act="delete">Delete</button>
+					</div>
+				</li>`;
+			}).join('');
+	} catch (err) { note(`Could not list posts: ${esc((err as Error).message)}`); }
+}
+
+async function openPost(path: string) {
+	show('editor');
+	status('Loading…');
+	const text = await gh!.read(path).catch(() => null);
+	if (text == null) { showList(); return; }
+	current = path;
+	setUrl(slugOf(path));
+	const local = localStorage.getItem(draftKey());
+	if (local) return fill(JSON.parse(local), 'Restored unsaved changes for this post.');
+	const parsed = parseMarkdown(text);
+	fill(parsed, parsed.meta.draft ? 'Draft: not on the site yet.' : 'Published post.');
+}
+
+/** Two taps: the first arms the button for four seconds, the second deletes. */
+const armed = new WeakMap<HTMLButtonElement, number>();
+function confirmDelete(btn: HTMLButtonElement, path: string | null) {
+	if (!path) return;
+	if (!armed.has(btn)) {
+		const label = btn.textContent;
+		btn.textContent = 'Tap again to delete';
+		btn.classList.add('armed');
+		armed.set(btn, window.setTimeout(() => { btn.textContent = label; btn.classList.remove('armed'); armed.delete(btn); }, 4000));
+		return;
+	}
+	clearTimeout(armed.get(btn)); armed.delete(btn);
+	remove(path);
+}
+async function remove(path: string) {
+	const slug = slugOf(path);
+	const inList = !$('[data-view="list"]').hidden;
+	const say = (t: string) => (inList ? ($('.je-status-list').innerHTML = t) : status(t));
+	say('Deleting…');
+	try {
+		const text = await gh!.read(path);
+		const title = text ? parseMarkdown(text).meta.title ?? slug : slug;
+		// The post and the images saved with it (public/journal-media/<slug>/).
+		const media = await gh!.files(`${MEDIA}/${slug}`);
+		const url = await gh!.commit([{ path, remove: true }, ...media.map((f) => ({ path: f.path, remove: true }))], `Journal: delete "${title}"`);
+		localStorage.removeItem(`np-journal-draft:${path}`);
+		await showList();
+		$('.je-status-list').innerHTML = `Deleted “${esc(String(title))}” (<a href="${esc(url)}" target="_blank" rel="noopener">commit</a>). Gone from the site in ~2 min.`;
+	} catch (err) { say(`Delete failed: ${esc((err as Error).message)}`); }
 }
 
 const draftKey = () => `np-journal-draft:${current ?? 'new'}`;
@@ -84,6 +164,12 @@ function newPost() {
 	const saved = localStorage.getItem(draftKey());
 	if (saved) return fill(JSON.parse(saved), 'Restored your unsaved new post.');
 	fill({ meta: { title: '', summary: '', date: today(), label: '', accent: 'red', tags: [] }, body: '' }, '');
+}
+function syncBar(draft: boolean) {
+	($('.je-bar [data-act="delete"]') as HTMLButtonElement).hidden = !current;
+	const view = $('[data-view-link]') as HTMLAnchorElement;
+	view.hidden = !current || draft;
+	if (current) view.href = `/journal/${slugOf(current)}`;
 }
 function fill({ meta, body }: { meta: any; body: string }, note: string) {
 	field('title').value = meta.title ?? '';
@@ -95,21 +181,9 @@ function fill({ meta, body }: { meta: any; body: string }, note: string) {
 	field('tags').value = (meta.tags ?? []).join(', ');
 	field('body').value = body ?? '';
 	status(note);
+	syncBar(!!meta.draft);
 	render();
 }
-(field('file') as unknown as HTMLSelectElement).addEventListener('change', async (e) => {
-	const path = (e.target as HTMLSelectElement).value;
-	if (!path) return newPost();
-	status('Loading…');
-	const text = await gh!.read(path);
-	if (text == null) return status('Not found.');
-	current = path;
-	const local = localStorage.getItem(draftKey());
-	if (local) return fill(JSON.parse(local), 'Restored unsaved changes for this post.');
-	const parsed = parseMarkdown(text);
-	fill(parsed, parsed.meta.draft ? 'Draft: not on the site yet.' : 'Published post.');
-});
-
 function collect() {
 	const date = field('date').value || today();
 	return {
@@ -150,8 +224,9 @@ async function save(draft: boolean) {
 		localStorage.removeItem(draftKey());
 		current = path;
 		localStorage.removeItem(draftKey());
-		await loadList(path);
-		const live = `/journal/${path.split('/').pop()!.replace(/\.mdx?$/, '')}`;
+		setUrl(slugOf(path));
+		syncBar(draft);
+		const live = `/journal/${slugOf(path)}`;
 		status(draft ? `Draft saved (<a href="${esc(url)}" target="_blank" rel="noopener">commit</a>). Not on the site.` : `Published (<a href="${esc(url)}" target="_blank" rel="noopener">commit</a>). Live in ~2 min at <a href="${live}">${live}</a>.`);
 	} catch (err) { status(`Save failed: ${esc((err as Error).message)}. Your text is kept in this browser.`); }
 }

@@ -3,6 +3,8 @@ import { Picture } from 'astro:assets';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import OwnerLinks from '../components/OwnerLinks.astro';
+import { shortLabel } from '../lib/journal.mjs';
 import { getCollection } from 'astro:content';
 import reading from '../data/reading.json';
 import season from '../data/season.json';
@@ -55,6 +57,10 @@ const intensity = bikeIntensity(sessions);
 const SPORT_NAME: Record<string, string> = { swim: 'Swim', bike: 'Bike', run: 'Run', strength: 'Strength' };
 const shortDate = (iso: string) => { const [, m, d] = iso.split('-'); return `${Number(d)} ${MONTHS[Number(m) - 1]}`; };
 const fromLabel = shortDate(training.from);
+
+const journal = (await getCollection('journal', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const [latestPost, ...olderPosts] = journal;
+const postDay = (d: Date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
 
 const builtCount = builds.builds.length;
 const featured = ['rihla', 'einsteins-travel-bureau'].map(slug => builds.builds.find(b => b.slug === slug)).filter(b => !!b);
@@ -131,6 +137,23 @@ const structuredData = {
         </div>
       </section>}
 
+      {latestPost && <section id="journal" class="block" aria-labelledby="journal-title">
+        <div class="block-head"><h2 id="journal-title">Journal</h2><a href="/journal">All {journal.length} {journal.length === 1 ? 'post' : 'posts'} →</a></div>
+        <div class="jr">
+          <a class="jr-latest" href={`/journal/${latestPost.id}`}>
+            <span class:list={['jr-tag', latestPost.data.accent && `accent-${latestPost.data.accent}`]} aria-hidden="true">{shortLabel(latestPost.data.label)}</span>
+            <span class="jr-text">
+              <span class="jr-meta">Latest · {latestPost.data.label} · {postDay(latestPost.data.date)}</span>
+              <strong>{latestPost.data.title}</strong>
+              <span class="jr-sum">{latestPost.data.summary}</span>
+              <span class="jr-read">Read it →</span>
+            </span>
+          </a>
+          {olderPosts.length > 0 && <ul class="jr-older">{olderPosts.slice(0, 3).map(p => <li><a href={`/journal/${p.id}`}><span>{p.data.label}</span><strong>{p.data.title}</strong></a></li>)}</ul>}
+        </div>
+        <OwnerLinks />
+      </section>}
+
       <section id="training" class="block" aria-labelledby="training-title">
         <div class="block-head">
           <h2 id="training-title">Training</h2>
@@ -139,6 +162,7 @@ const structuredData = {
             <li>Solid: done. Dashed: planned.</li>
           </ul>
         </div>
+        <p class="swipe-hint" aria-hidden="true">Swipe sideways for Thu to Sun →</p>
         <div class="cal-scroll">
           <table class="cal">
             <caption class="sr-only">Training sessions by week, duration and training load</caption>
@@ -170,7 +194,7 @@ const structuredData = {
             <span class="bar-total">{(week.total / 60).toFixed(1)}</span>
             {[...SPORTS].reverse().map(s => week.minutes[s] > 0 && <span class:list={['seg', s]} style={`height:${(week.minutes[s] / maxWeek * 88).toFixed(1)}%`}></span>)}
           </div>)}</div>
-          <div class="bar-labels" aria-hidden="true">{weeks.map(week => <span>{shortDate(week.start)}</span>)}</div>
+          <div class="bar-labels" aria-hidden="true">{weeks.map((week, i) => <span>{Number(week.start.slice(8))}<i class:list={{ keep: i === 0 || week.start.slice(5, 7) !== weeks[i - 1].start.slice(5, 7) }}> {MONTHS[Number(week.start.slice(5, 7)) - 1]}</i></span>)}</div>
         </div>
         <div class="intensity">
           <h2>Bike intensity</h2>

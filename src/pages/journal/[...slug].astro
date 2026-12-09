@@ -3,6 +3,7 @@ import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import OwnerLinks from '../../components/OwnerLinks.astro';
 import season from '../../data/season.json';
 import { shortLabel, daysBetween, isoDay } from '../../lib/journal.mjs';
 import '../../styles/journal.css';
@@ -37,6 +38,7 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', ye
               {aRace && <li class="a"><strong>{daysBetween(day, aRace.date, aRace.start)}</strong>days to {aRace.name}</li>}
               {bRace && <li class="b"><strong>{daysBetween(day, bRace.date, bRace.start)}</strong>days to {bRace.name.replace('IRONMAN ', '')}</li>}
             </ul>
+            <OwnerLinks edit={post.id} />
           </div>
         </header>
         <div class="j-prose"><Content /></div>
