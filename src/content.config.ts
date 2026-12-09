@@ -58,6 +58,10 @@ const journal = defineCollection({
 		// "Week 0", "Prep 1".."Prep 4", then "Week N of 48" from 3 Jan 2027.
 		label: z.string(),
 		tags: z.array(z.string()).optional(),
+		// Drafts are committed from the editor at /journal/write but never built into a page.
+		draft: z.boolean().optional(),
+		// Colour of the post's big week numeral.
+		accent: z.enum(['red', 'blue', 'ink']).optional(),
 	}),
 });
 

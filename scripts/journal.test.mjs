@@ -48,3 +48,21 @@ test('workoutCard escapes and shows pace', () => {
 	assert.doesNotMatch(html, /<b>/);
 	assert.match(workoutCard({ url: 'https://www.strava.com/activities/9' }), /Open on Strava/);
 });
+
+import { toMarkdown, parseMarkdown, postFile } from '../src/lib/journal.mjs';
+
+test('toMarkdown / parseMarkdown round trip', () => {
+	const meta = { title: 'A "quoted" week', summary: 'Ran: twice', date: '2026-12-12', label: 'Prep 1', tags: ['run', 'calves'], draft: true, accent: 'blue' };
+	const md = toMarkdown(meta, '\nHello.\n\n');
+	assert.match(md, /^---\ntitle: "A \\"quoted\\" week"\n/);
+	const back = parseMarkdown(md);
+	assert.deepEqual(back.meta, meta);
+	assert.equal(back.body, 'Hello.\n');
+	assert.doesNotMatch(toMarkdown({ ...meta, draft: false, accent: 'red' }, 'x'), /draft|accent/);
+	assert.equal(parseMarkdown(md.replace('draft: true\n', '')).meta.draft, undefined);
+});
+
+test('postFile', () => {
+	assert.equal(postFile('2026-12-12', 'Calves: 1, me: 0'), '2026-12-12-calves-1-me-0.md');
+	assert.equal(postFile('2026-12-12', ''), '2026-12-12-week.md');
+});

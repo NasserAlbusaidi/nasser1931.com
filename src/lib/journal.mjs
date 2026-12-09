@@ -111,3 +111,43 @@ export function workoutCard({ url, title, w }) {
 		+ (facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '')
 		+ `<span class="j-workout-open">Open on ${source} ↗</span></a></figure>`;
 }
+
+// ---------- Frontmatter (the editor reads and writes posts in the repo) ----------
+
+const q = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+
+/** Serialise a post: { title, summary, date, label, tags?, draft?, accent? } + body. */
+export function toMarkdown(meta, body) {
+	const lines = ['---', `title: ${q(meta.title || 'Untitled')}`, `summary: ${q(meta.summary || '')}`, `date: ${meta.date}`, `label: ${q(meta.label || labelFor(meta.date))}`];
+	if (meta.tags?.length) lines.push(`tags: [${meta.tags.map(q).join(', ')}]`);
+	if (meta.accent && meta.accent !== 'red') lines.push(`accent: ${meta.accent}`);
+	if (meta.draft) lines.push('draft: true');
+	lines.push('---', '');
+	return `${lines.join('\n')}\n${String(body).replace(/^\n+/, '').replace(/\s*$/, '')}\n`;
+}
+
+const unq = (v) => {
+	v = v.trim();
+	if (/^".*"$/.test(v)) return v.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+	if (/^'.*'$/.test(v)) return v.slice(1, -1).replace(/''/g, "'");
+	return v;
+};
+
+/** Parse the frontmatter subset these posts use. Returns { meta, body }. */
+export function parseMarkdown(text) {
+	const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text);
+	if (!m) return { meta: {}, body: text };
+	const meta = {};
+	for (const line of m[1].split(/\r?\n/)) {
+		const kv = /^(\w+):\s*(.*)$/.exec(line);
+		if (!kv) continue;
+		const [, k, v] = kv;
+		if (/^\[.*\]$/.test(v.trim())) meta[k] = v.trim().slice(1, -1).split(',').map(unq).filter(Boolean);
+		else if (v.trim() === 'true' || v.trim() === 'false') meta[k] = v.trim() === 'true';
+		else meta[k] = unq(v);
+	}
+	return { meta, body: m[2].replace(/^\n+/, '') };
+}
+
+/** File name for a post: <date>-<slug>.md */
+export const postFile = (date, title) => `${date}-${(title || 'week').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'week'}.md`;

@@ -2,7 +2,7 @@ import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 
 export async function GET(context) {
-	const entries = await getCollection('journal');
+	const entries = await getCollection('journal', ({ data }) => !data.draft);
 	return rss({
 		title: 'Nasser 1931 — Journal',
 		description: 'The road to IRONMAN Oman, one week at a time.',

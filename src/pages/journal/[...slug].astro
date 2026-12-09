@@ -8,7 +8,7 @@ import { shortLabel, daysBetween, isoDay } from '../../lib/journal.mjs';
 import '../../styles/journal.css';
 
 export async function getStaticPaths() {
-	const posts = (await getCollection('journal')).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+	const posts = (await getCollection('journal', ({ data }) => !data.draft)).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
 	return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, prev: posts[i - 1], next: posts[i + 1] } }));
 }
 
@@ -28,7 +28,7 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', ye
       <a class="j-back" href="/journal">← All weeks</a>
       <article>
         <header class="j-post-head">
-          <p class="j-post-tag" aria-hidden="true">{shortLabel(post.data.label)}</p>
+          <p class:list={['j-post-tag', post.data.accent && `accent-${post.data.accent}`]} aria-hidden="true">{shortLabel(post.data.label)}</p>
           <div class="j-post-title">
             <p class="j-label">{post.data.label} · <time datetime={day}>{fmt}</time></p>
             <h1>{post.data.title}</h1>

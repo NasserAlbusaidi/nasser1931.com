@@ -8,7 +8,7 @@ import season from '../../data/season.json';
 import { shortLabel, daysBetween, isoDay } from '../../lib/journal.mjs';
 import '../../styles/journal.css';
 
-const posts = (await getCollection('journal')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = (await getCollection('journal', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const [aRace, bRace] = ['A', 'B'].map(p => season.races.find(r => r.priority === p));
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Muscat' }).format(new Date());
 const fmt = (d: Date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);

@@ -15,7 +15,7 @@ export default defineConfig({
   // The hidden room stays out of the sitemap; its page also asks not to be indexed.
   // Journal posts: a paragraph that is only an intervals.icu or Strava activity link becomes a workout card.
   markdown: { remarkPlugins: [remarkWorkout] },
-  integrations: [mdx(), sitemap({ filter: (page) => new URL(page).pathname !== '/pluto' })],
+  integrations: [mdx(), sitemap({ filter: (page) => !['/pluto', '/journal/write'].includes(new URL(page).pathname) })],
   vite: {
     plugins: [tailwindcss()],
   },

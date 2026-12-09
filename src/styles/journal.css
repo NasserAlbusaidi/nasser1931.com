@@ -76,3 +76,15 @@
 .j-workout dt { font-size: var(--text-label); color: var(--muted); font-weight: 500; }
 .j-workout dd { margin: 0; font-size: 2rem; font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
 .j-workout-open { font-size: var(--text-label); font-weight: 700; margin-top: .4rem; }
+
+/* Accent for a post's week numeral (frontmatter accent) */
+.j-post-tag.accent-blue { color: var(--swim); } .j-post-tag.accent-ink { color: var(--ink); }
+
+/* Writing blocks the editor can insert */
+.j-prose blockquote { font-family: var(--font-ui); font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; color: var(--ink); border: 0; border-left: 6px solid var(--accent); padding: .2rem 0 .2rem 1.25rem; margin: 2rem 0; }
+.j-prose blockquote p { margin: 0; }
+.j-prose .j-number { font-family: var(--font-ui); border-top: 2px solid var(--ink); padding-top: .6rem; margin: 2rem 0; font-size: var(--text-body); font-weight: 600; color: var(--muted); }
+.j-prose .j-number strong { display: block; font-size: clamp(4rem, 10vw, 7rem); font-weight: 900; line-height: .9; letter-spacing: -0.05em; color: var(--accent); }
+.j-prose hr { border: 0; border-top: 6px solid var(--ink); margin: 2.5rem 0; }
+.j-prose img { display: block; width: 100%; height: auto; margin: 2rem 0 .5rem; }
+.j-prose ul, .j-prose ol { padding-left: 1.4em; margin: 0 0 1.2em; } .j-prose ul { list-style: square; } .j-prose ol { list-style: decimal; }

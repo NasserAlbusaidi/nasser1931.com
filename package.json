@@ -34,6 +34,8 @@
     "@tailwindcss/vite": "^4.2.4",
     "astro": "^6.1.9",
     "fontkit": "^2.0.4",
+    "micromark": "^4.0.3",
+    "micromark-extension-gfm": "^3.0.0",
     "sharp": "^0.34.3",
     "tailwindcss": "^4.2.4",
     "three": "^0.186.1"
