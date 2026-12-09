@@ -1,17 +1,51 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
-import Entry from '../../layouts/Entry.astro';
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import season from '../../data/season.json';
+import { shortLabel, daysBetween, isoDay } from '../../lib/journal.mjs';
+import '../../styles/journal.css';
 
 export async function getStaticPaths() {
-	const entries = await getCollection('journal');
-	return entries.map((entry) => ({ params: { slug: entry.id }, props: entry }));
+	const posts = (await getCollection('journal')).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+	return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, prev: posts[i - 1], next: posts[i + 1] } }));
 }
 
-type Props = CollectionEntry<'journal'>;
-const entry = Astro.props;
-const { Content } = await render(entry);
+interface Props { post: CollectionEntry<'journal'>; prev?: CollectionEntry<'journal'>; next?: CollectionEntry<'journal'>; }
+const { post, prev, next } = Astro.props;
+const { Content } = await render(post);
+const day = isoDay(post.data.date);
+const [aRace, bRace] = ['A', 'B'].map(p => season.races.find(r => r.priority === p));
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(post.data.date);
 ---
-
-<Entry title={`${entry.data.label}: ${entry.data.title}`} summary={entry.data.summary} date={entry.data.date} eyebrow="Journal" backHref="/journal" backLabel="All weeks">
-	<Content />
-</Entry>
+<!doctype html>
+<html lang="en">
+  <head><BaseHead title={`${post.data.label}: ${post.data.title} — Journal — Nasser Al Busaidi`} description={post.data.summary} ogType="article" /></head>
+  <body>
+    <Header variant="compact" />
+    <main id="main-content" tabindex="-1" class="journal">
+      <a class="j-back" href="/journal">← All weeks</a>
+      <article>
+        <header class="j-post-head">
+          <p class="j-post-tag" aria-hidden="true">{shortLabel(post.data.label)}</p>
+          <div class="j-post-title">
+            <p class="j-label">{post.data.label} · <time datetime={day}>{fmt}</time></p>
+            <h1>{post.data.title}</h1>
+            <p class="j-summary">{post.data.summary}</p>
+            <ul class="j-facts">
+              {aRace && <li class="a"><strong>{daysBetween(day, aRace.date, aRace.start)}</strong>days to {aRace.name}</li>}
+              {bRace && <li class="b"><strong>{daysBetween(day, bRace.date, bRace.start)}</strong>days to {bRace.name.replace('IRONMAN ', '')}</li>}
+            </ul>
+          </div>
+        </header>
+        <div class="j-prose"><Content /></div>
+      </article>
+      <nav class="j-nav" aria-label="Other weeks">
+        {prev && <a class="prev" href={`/journal/${prev.id}`}><span>← Previous</span><strong>{prev.data.label}</strong></a>}
+        {next && <a class="next" href={`/journal/${next.id}`}><span>Next →</span><strong>{next.data.label}</strong></a>}
+      </nav>
+    </main>
+    <Footer />
+  </body>
+</html>
