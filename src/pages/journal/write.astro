@@ -1,0 +1,86 @@
+---
+// /journal/write: the owner's editor, behind a PIN. Static page: the GitHub
+// token is stored encrypted in this browser only (src/scripts/journal-editor/vault.ts)
+// and every save is a commit on main. Not linked, not indexed, not in the sitemap.
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import training from '../../data/training.json';
+import workouts from '../../data/journal-workouts.json';
+import season from '../../data/season.json';
+import '../../styles/journal.css';
+import '../../styles/journal-editor.css';
+
+const recent = (training.sessions as any[]).filter((s) => s.done && s.id).slice(-60).reverse();
+const data = { recent, workouts: (workouts as any).workouts ?? {}, races: season.races.map((r) => ({ priority: r.priority, name: r.name, date: r.date, start: r.start })) };
+---
+<!doctype html>
+<html lang="en">
+  <head><BaseHead title="Write — Journal" description="Editor." noindex /></head>
+  <body>
+    <Header variant="compact" />
+    <main id="main-content" tabindex="-1" class="journal je" data-editor={JSON.stringify(data)}>
+
+      <section class="je-lock" data-view="setup" hidden>
+        <h1>Set up the editor</h1>
+        <p>Paste a GitHub fine-grained token with <strong>Contents: read and write</strong> on <code>nasser1931.com</code> only, then pick a PIN. The token is encrypted with the PIN and kept in this browser. It never goes anywhere except GitHub.</p>
+        <label>GitHub token<input type="password" name="token" autocomplete="off" spellcheck="false" /></label>
+        <label>PIN (6+ digits)<input type="password" name="pin" inputmode="numeric" autocomplete="new-password" /></label>
+        <label>PIN again<input type="password" name="pin2" inputmode="numeric" autocomplete="new-password" /></label>
+        <button type="button" data-act="setup">Save and unlock</button>
+        <p class="je-msg" role="status"></p>
+      </section>
+
+      <section class="je-lock" data-view="pin" hidden>
+        <h1>PIN</h1>
+        <label class="sr-only" for="je-pin">PIN</label>
+        <input id="je-pin" type="password" name="unlock" inputmode="numeric" autocomplete="current-password" />
+        <button type="button" data-act="unlock">Unlock</button>
+        <p class="je-msg" role="status"></p>
+        <button type="button" class="je-link" data-act="reset">Use a different token</button>
+      </section>
+
+      <section class="je-app" data-view="editor" hidden>
+        <div class="je-bar">
+          <select name="file" aria-label="Post"><option value="">New post</option></select>
+          <span class="je-status" role="status"></span>
+          <button type="button" data-act="draft">Save draft</button>
+          <button type="button" class="primary" data-act="publish">Publish</button>
+          <button type="button" class="je-link" data-act="lock">Lock</button>
+        </div>
+        <div class="je-meta">
+          <label class="wide">Title<input name="title" /></label>
+          <label class="wide">Summary<input name="summary" /></label>
+          <label>Date<input name="date" type="date" /></label>
+          <label>Label<input name="label" placeholder="auto" /></label>
+          <label>Numeral<select name="accent"><option value="red">Red</option><option value="blue">Blue</option><option value="ink">Black</option></select></label>
+          <label>Tags<input name="tags" placeholder="run, calves" /></label>
+        </div>
+        <div class="je-tools" role="toolbar" aria-label="Writing tools">
+          <button type="button" data-md="h2" title="Heading">H</button>
+          <button type="button" data-md="bold" title="Bold"><b>B</b></button>
+          <button type="button" data-md="italic" title="Italic"><i>I</i></button>
+          <button type="button" data-md="quote" title="Pull quote">“</button>
+          <button type="button" data-md="list" title="List">•</button>
+          <button type="button" data-md="link" title="Link">Link</button>
+          <button type="button" data-md="number" title="Big number">42</button>
+          <button type="button" data-md="table" title="Numbers table">Table</button>
+          <button type="button" data-md="hr" title="Divider">—</button>
+          <button type="button" data-act="image">Image</button>
+          <button type="button" data-act="workout" class="primary">Workout</button>
+          <input type="file" name="image" accept="image/jpeg,image/png,image/webp" hidden />
+        </div>
+        <div class="je-panes">
+          <textarea name="body" spellcheck="true" aria-label="Post text"></textarea>
+          <div class="je-preview" aria-label="Preview"></div>
+        </div>
+        <dialog class="je-picker">
+          <h2>Link a workout</h2>
+          <ul class="je-sessions"></ul>
+          <label>Or paste an intervals.icu or Strava link<input name="wurl" placeholder="https://www.strava.com/activities/…" /></label>
+          <div class="je-row"><button type="button" data-act="wurl">Insert link</button><button type="button" class="je-link" data-act="close">Close</button></div>
+        </dialog>
+      </section>
+    </main>
+    <script>import '../../scripts/journal-editor/editor';</script>
+  </body>
+</html>

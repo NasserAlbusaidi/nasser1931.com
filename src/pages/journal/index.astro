@@ -1,0 +1,43 @@
+---
+// /journal: one post a week on the road to IRONMAN Oman. Public rule in content.config.ts.
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import season from '../../data/season.json';
+import { shortLabel, daysBetween, isoDay } from '../../lib/journal.mjs';
+import '../../styles/journal.css';
+
+const posts = (await getCollection('journal', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const [aRace, bRace] = ['A', 'B'].map(p => season.races.find(r => r.priority === p));
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Muscat' }).format(new Date());
+const fmt = (d: Date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
+---
+<!doctype html>
+<html lang="en">
+  <head><BaseHead title="Journal — Nasser Al Busaidi" description="One post a week on the road to IRONMAN Oman." /></head>
+  <body>
+    <Header />
+    <main id="main-content" tabindex="-1" class="journal">
+      <section class="j-hero" aria-labelledby="j-title">
+        <h1 id="j-title">Journal</h1>
+        <div class="j-side">
+          <p class="j-label">One post a week to {aRace?.name ?? 'the A race'}. {posts.length} {posts.length === 1 ? 'post' : 'posts'}.</p>
+          <div class="j-pair">
+            {aRace && <p><span class="j-label">Days to {aRace.name}</span><br /><span class="j-big a">{daysBetween(today, aRace.date, aRace.start)}</span></p>}
+            {bRace && <p><span class="j-label">Days to {bRace.name.replace('IRONMAN ', '')}</span><br /><span class="j-big b">{daysBetween(today, bRace.date, bRace.start)}</span></p>}
+          </div>
+          <a class="j-feed" href="/journal/rss.xml">RSS feed</a>
+        </div>
+      </section>
+      {posts.length ? <ol class="j-list">
+        {posts.map(post => <li><a class="j-row" href={`/journal/${post.id}`}>
+          <span class="j-tag" aria-hidden="true">{shortLabel(post.data.label)}</span>
+          <div><h2><span>{post.data.label}:</span> {post.data.title}</h2><p>{post.data.summary}</p></div>
+          <time class="j-date" datetime={isoDay(post.data.date)}>{fmt(post.data.date)}</time>
+        </a></li>)}
+      </ol> : <p class="j-empty">No posts yet.</p>}
+    </main>
+    <Footer />
+  </body>
+</html>

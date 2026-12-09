@@ -36,13 +36,19 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: node scripts/sync-posts.mjs
 
+      - name: Sync journal workout cards
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: node scripts/sync-journal-workouts.mjs || echo "workout sync failed; cards keep their last numbers"
+
       - name: Commit if changed
         id: commit
         run: |
           git config user.name "posts-bot"
           git config user.email "bot@nasser1931.com"
-          mkdir -p public/posts src/content/stupidshit
-          git add src/content/stupidshit public/posts
+          mkdir -p public/posts src/content/stupidshit src/content/journal
+          git add src/content/stupidshit src/content/journal src/data/journal-workouts.json public/posts
           if git diff --cached --quiet; then
             echo "No changes — skipping commit and deploy."
             echo "committed=false" >> "$GITHUB_OUTPUT"

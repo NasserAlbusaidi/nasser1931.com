@@ -10,6 +10,8 @@ Personal home for software, racing, reading, and experiments. Astro static build
 
 Read **DESIGN.md** before visual changes. The current direction (8 December 2026, owner's request) is a Swiss race poster: white paper by default (dark is the same poster white on black, kept for a saved `np-theme`), Inter Tight everywhere except Literata for long-form prose, black ink, signal red `--accent`, and the sport colours `--swim`, `--bike`, `--run`, `--strength` in `global.css`. Big numerals, hard 2px and 6px rules, square corners, sentence-case labels, no monospace eyebrows. Copy is plain labels and facts: no taglines, slogans or commentary. The homepage (`src/pages/index.astro`, `src/styles/home.css`) is the poster: the days to the A race as the hero numeral with a live clock, the B race beside it, the A race's legs drawn to scale, a season line from today to the A race, the training calendar, hours per week and bike intensity, the race table, then projects, notes, reading and the latest sky photo. The other pages inherit the tokens but keep their own layouts for now. Preserve existing data syncs, URLs (and the redirects for retired ones), and Firebase architecture.
 
+**Journal public data rule (owner, 9 Dec 2026):** /journal posts show weekly totals, races, countdowns, the scale-weight number (just the number, never why it moved) and test results the owner chooses to share. Never heart rate, HRV, sleep, power zones, nutrition, medication, injury detail or locations.
+
 ## Stack
 
 - **Framework:** Astro 6 (blog template, heavily customized).
@@ -71,6 +73,7 @@ src/
 ├── consts.ts                  ← SITE_TITLE, SITE_DESCRIPTION
 ├── pages/
 │   ├── index.astro            ← home page: the orrery hero, "In orbit now", one section per planet, the sky closing
+│   ├── journal/               ← /journal: one post a week on the road to IRONMAN Oman (+ /journal/rss.xml)
 │   ├── builds/                ← /builds (Projects)
 │   ├── races/                 ← /races: Mars and its moons, the build-up ladder, the race log
 │   ├── stupidshit/            ← /stupidshit index + dynamic [...slug] route
@@ -79,6 +82,7 @@ src/
 │   ├── fogofwar.astro         ← /fogofwar: the torch-ship game in development (facts from its README, FWO-090 renders, PDC clips, Hellas night lights, its tools; the game repo is private, so no source link)
 │   └── pluto.astro            ← /pluto, the hidden room (see Hidden room below)
 ├── content/
+│   ├── journal/               ← weekly posts (schema: title, summary, date, label like "Week 0" / "Prep 1" / "Week 3 of 48", optional tags[]); drafted by the owner's weekly recap, shipped by PR
 │   ├── stupidshit/            ← /stupidshit entries (zod schema: title, summary, date, optional tags[], optional notion_id)
 │   └── sky/<slug>/            ← index.md + photo.jpg per sky photo (written by npm run add-photo)
 ├── layouts/
@@ -175,6 +179,14 @@ The previous `/reading` source used `src/data/reading.json`, synced from a Notio
 - **Sync:** `.github/workflows/sync-reading.yml` runs cron `0 */6 * * *` plus `workflow_dispatch`. It calls the Notion query API with `NOTION_TOKEN`, transforms each page into a flat `Book` record, sorts Finished by `Finished` date desc, and writes the snapshot. Idempotent — only commits + deploys when the snapshot diff is non-empty.
 - **Page render:** `src/pages/reading/index.astro` reads the JSON, splits into Currently / Finished / Want to Read sections, and groups Finished by year. Ratings render as `N/5`; do not invent reviews or ratings.
 - **Setup (one-time):** create an internal integration at notion.so/my-integrations, share the Reading List page with the integration, set `NOTION_TOKEN` as a GitHub secret on this repo. The script reads `NOTION_READING_DB` env var to override the database id if it ever changes; default is the known id.
+
+## Journal
+
+`/journal` (9 December 2026, owner's request) is one post a week on the road to IRONMAN Oman: `src/pages/journal/` (poster layout in `src/styles/journal.css`), the `journal` collection, `/journal/rss.xml`, helpers in `src/lib/journal.mjs` (tested by `scripts/journal.test.mjs`). Labels: "Week 0" before 6 Dec 2026, "Prep 1"-"Prep 4" for the December block, then "Week N of 48" from Sunday 3 Jan 2027 (`labelFor`).
+
+- **The editor, `/journal/write`** (owner's request, 9 Dec 2026): not linked, `noindex`, out of the sitemap. A static page: on first use it takes a GitHub fine-grained token (Contents read/write on this repo only) and a PIN of 6+ digits; the token is kept only in that browser's localStorage, AES-GCM encrypted under a PBKDF2 (600k) key from the PIN, and ten wrong PINs wipe it (`src/scripts/journal-editor/vault.ts`). Markdown with a live poster preview, autosave to localStorage, tools for headings, bold/italic, pull quote, list, link, big number (`<p class="j-number">`), numbers table, divider, image (re-encoded to JPEG in the browser, which drops EXIF/GPS, committed to `public/journal-media/<post>/`) and workout (picks from `training.json` sessions, which carry the intervals.icu `id`, or a pasted link). Frontmatter `accent` (red/blue/ink) colours the week numeral; `draft: true` posts are committed but never built. Save draft and Publish are each one commit on main (post + images + the linked workouts' public numbers in `journal-workouts.json`), so the normal deploy ships them.
+- **Three ways to write one:** (1) Notion: a row in the Posts database with `Collection` = `journal` (optional `Label`, else derived from `Date`), published by the posts bot like any note; (2) by hand: `npm run journal:new -- "Title" "Summary"` creates today's file with the right label; (3) the owner's weekly recap scheduled task drafts one as a PR every Saturday evening.
+- **Workout cards:** a paragraph that is only a link to an intervals.icu activity (`https://intervals.icu/activities/i…`) or a Strava activity becomes a card (`src/lib/remark-workout.mjs`, journal files only). Link text, if any, is the card title. Numbers come from `src/data/journal-workouts.json`, written by `npm run journal:workouts` (`scripts/sync-journal-workouts.mjs`, also run by the posts bot every 30 min): date, sport, minutes, km, elevation and indoor only. A link with no data yet renders without numbers. intervals.icu pages need a login, so Strava links are the better click-through for readers.
 
 ## Writing posts from Notion (no-code authoring)
 

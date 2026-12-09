@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Pulls posts from a Notion database and writes them into the Astro
-// stupidshit content collection (src/content/stupidshit).
+// stupidshit content collection (src/content/stupidshit), or into the
+// journal collection (src/content/journal) for rows with Collection = journal.
 //
 // Notion database schema (required):
 //   Title       (title)
@@ -8,15 +9,17 @@
 //   Summary     (rich_text)
 //   Date        (date)
 //   Status      (select: Draft | Published)   only Published rows are written
-//   Collection  (select: stupidshit)  optional; the retired `field` value
-//               falls back to stupidshit with a warning
+//   Collection  (select: stupidshit | journal)  optional, default stupidshit;
+//               the retired `field` value falls back to stupidshit with a warning
+//   Label       (rich_text, optional; journal only) e.g. "Prep 2" or "Week 5 of 48".
+//               Blank = derived from Date (src/lib/journal.mjs labelFor)
 //   Tags        (multi_select, optional)
 //
 // Env: NOTION_TOKEN     internal integration token
 //      NOTION_POSTS_DB  database id (uuid)
 //
 // Side effects:
-//   - writes/overwrites files in src/content/stupidshit/<date>-<slug>.md
+//   - writes/overwrites files in src/content/<collection>/<date>-<slug>.md
 //   - downloads Notion-hosted images into public/posts/<slug>/ and rewrites
 //     markdown to point at the local copy
 //   - removes locally any file whose notion_id is no longer Published
@@ -26,6 +29,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { labelFor } from '../src/lib/journal.mjs';
 
 const TOKEN = (process.env.NOTION_TOKEN || '').trim();
 const DB_ID = (process.env.NOTION_POSTS_DB || '8274ed5c50304f20a598bf7bb30d7d3f').trim();
@@ -43,6 +47,7 @@ const HEADERS = {
 };
 
 const COLLECTION = 'stupidshit';
+const COLLECTIONS = new Set([COLLECTION, 'journal']);
 // Life (/field) was retired in September 2026; its posts now land in Notes.
 const RETIRED_COLLECTIONS = new Set(['field']);
 
@@ -247,11 +252,12 @@ const renderBlocks = async (blocks, slug, depth = 0) => {
 
 const yamlString = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
-const buildFrontmatter = ({ title, summary, date, tags, notionId }) => {
+const buildFrontmatter = ({ title, summary, date, tags, notionId, label }) => {
 	const lines = ['---'];
 	lines.push(`title: ${yamlString(title)}`);
 	lines.push(`summary: ${yamlString(summary)}`);
 	lines.push(`date: ${date}`);
+	if (label) lines.push(`label: ${yamlString(label)}`);
 	if (tags && tags.length) {
 		lines.push(`tags: [${tags.map(yamlString).join(', ')}]`);
 	}
@@ -290,7 +296,7 @@ const main = async () => {
 	const pages = await queryDatabase();
 	console.log(`Notion returned ${pages.length} Published page(s).`);
 
-	const existing = scanExisting(COLLECTION);
+	const existing = new Map([...COLLECTIONS].flatMap((c) => [...scanExisting(c)]));
 	const seen = new Set();
 	const seenSlugs = new Set();
 
@@ -310,15 +316,17 @@ const main = async () => {
 		if (RETIRED_COLLECTIONS.has(rawCollection)) {
 			console.warn(`"${title}" has retired Collection=${rawCollection}; publishing it to ${COLLECTION}.`);
 		}
+		const collection = COLLECTIONS.has(rawCollection) ? rawCollection : COLLECTION;
+		const label = collection === 'journal' ? (propText(props.Label) || labelFor(date)) : null;
 		const notionId = page.id;
 
 		const blocks = await fetchChildren(page.id);
 		const body = await renderBlocks(blocks, slug);
-		const frontmatter = buildFrontmatter({ title, summary, date, tags, notionId });
+		const frontmatter = buildFrontmatter({ title, summary, date, tags, notionId, label });
 		const content = `${frontmatter}\n\n${body}\n`;
 
 		const filename = `${date}-${slug}.md`;
-		const targetPath = path.resolve('src/content', COLLECTION, filename);
+		const targetPath = path.resolve('src/content', collection, filename);
 		ensureDir(path.dirname(targetPath));
 
 		const existingPath = existing.get(notionId);

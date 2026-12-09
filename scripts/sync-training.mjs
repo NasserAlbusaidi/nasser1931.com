@@ -49,7 +49,8 @@ const main = async () => {
 		const np = a.icu_weighted_avg_watts || null;
 		const intensity = kind === 'bike' ? (a.icu_intensity ? a.icu_intensity / 100 : np && ftp ? np / ftp : null) : null;
 		return [{
-			date: a.start_date_local.slice(0, 10), sport: kind, minutes: Math.round(a.moving_time / 60),
+			// id: the intervals.icu activity id, so the journal editor can link a workout.
+			id: a.id ?? null, date: a.start_date_local.slice(0, 10), sport: kind, minutes: Math.round(a.moving_time / 60),
 			km: a.distance ? round2(a.distance / 1000) : null, elev: a.total_elevation_gain ? Math.round(a.total_elevation_gain) : null,
 			load: a.icu_training_load ?? 0, if: intensity ? round2(intensity) : null,
 			indoor: kind === 'strength' ? null : Boolean(a.trainer || /^Virtual/.test(a.type)), done: true,
