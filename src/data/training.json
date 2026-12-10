@@ -1,6 +1,6 @@
 {
 	"source": "intervals.icu",
-	"updated": "2026-12-09",
+	"updated": "2026-12-10",
 	"from": "2026-11-09",
 	"to": "2027-01-17",
 	"sessions": [
@@ -317,26 +317,28 @@
 			"done": true
 		},
 		{
+			"id": "i220430392",
 			"date": "2026-12-09",
 			"sport": "bike",
-			"minutes": 75,
-			"km": null,
-			"elev": null,
-			"load": 50,
-			"if": null,
-			"indoor": null,
-			"done": false
+			"minutes": 38,
+			"km": 20.68,
+			"elev": 75,
+			"load": 69,
+			"if": 1.04,
+			"indoor": false,
+			"done": true
 		},
 		{
+			"id": "i220407602",
 			"date": "2026-12-09",
 			"sport": "run",
-			"minutes": 10,
-			"km": null,
-			"elev": null,
-			"load": 5,
+			"minutes": 20,
+			"km": 3.03,
+			"elev": 15,
+			"load": 29,
 			"if": null,
-			"indoor": null,
-			"done": false
+			"indoor": false,
+			"done": true
 		},
 		{
 			"date": "2026-12-11",
