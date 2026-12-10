@@ -1,3 +1,8 @@
 {
-	"race": null
+	"race": {
+		"date": "2027-10-23",
+		"name": "IRONMAN 70.3 Salalah",
+		"priority": "B",
+		"distance_km": null
+	}
 }
