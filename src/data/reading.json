@@ -2,7 +2,7 @@
   "source": "hardcover",
   "source_method": "api",
   "profile_url": "https://hardcover.app/@nasser",
-  "updated": "2026-11-25T21:42:00.254Z",
+  "updated": "2026-12-13T04:26:32.513Z",
   "stats": {
     "finished_total": 38,
     "finished_this_year": 19
@@ -505,7 +505,7 @@
       "cover_url": "https://assets.hardcover.app/edition/19233232/82c0b2d09b9507231371aa536c374680e65a106a.jpeg"
     },
     {
-      "title": "We Are Legion",
+      "title": "We Are Legion (We Are Bob)",
       "author": "Dennis E. Taylor",
       "status": "Finished",
       "rating": null,
