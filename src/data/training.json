@@ -353,15 +353,16 @@
 			"done": true
 		},
 		{
+			"id": "i222405148",
 			"date": "2026-12-14",
 			"sport": "run",
-			"minutes": 27,
-			"km": null,
-			"elev": null,
-			"load": 13,
+			"minutes": 28,
+			"km": 3.51,
+			"elev": 32,
+			"load": 30,
 			"if": null,
-			"indoor": null,
-			"done": false
+			"indoor": false,
+			"done": true
 		},
 		{
 			"date": "2026-12-15",
