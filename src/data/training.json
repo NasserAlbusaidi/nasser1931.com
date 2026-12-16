@@ -1,6 +1,6 @@
 {
 	"source": "intervals.icu",
-	"updated": "2026-12-16",
+	"updated": "2026-12-17",
 	"from": "2026-11-16",
 	"to": "2027-01-24",
 	"sessions": [
@@ -389,23 +389,12 @@
 			"done": true
 		},
 		{
-			"date": "2026-12-16",
-			"sport": "run",
-			"minutes": 30,
-			"km": null,
-			"elev": null,
-			"load": 13,
-			"if": null,
-			"indoor": null,
-			"done": false
-		},
-		{
 			"date": "2026-12-18",
 			"sport": "bike",
 			"minutes": 210,
 			"km": null,
 			"elev": null,
-			"load": 198,
+			"load": 178,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -416,7 +405,7 @@
 			"minutes": 45,
 			"km": null,
 			"elev": null,
-			"load": 29,
+			"load": 30,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -427,7 +416,7 @@
 			"minutes": 40,
 			"km": null,
 			"elev": null,
-			"load": 19,
+			"load": 25,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -449,7 +438,7 @@
 			"minutes": 35,
 			"km": null,
 			"elev": null,
-			"load": 16,
+			"load": 21,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -460,7 +449,7 @@
 			"minutes": 75,
 			"km": null,
 			"elev": null,
-			"load": 50,
+			"load": 51,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -471,7 +460,7 @@
 			"minutes": 15,
 			"km": null,
 			"elev": null,
-			"load": 8,
+			"load": 11,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -482,7 +471,7 @@
 			"minutes": 210,
 			"km": null,
 			"elev": null,
-			"load": 198,
+			"load": 178,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -493,7 +482,7 @@
 			"minutes": 45,
 			"km": null,
 			"elev": null,
-			"load": 29,
+			"load": 30,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -504,7 +493,7 @@
 			"minutes": 43,
 			"km": null,
 			"elev": null,
-			"load": 20,
+			"load": 27,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -526,7 +515,7 @@
 			"minutes": 35,
 			"km": null,
 			"elev": null,
-			"load": 16,
+			"load": 21,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -537,7 +526,7 @@
 			"minutes": 75,
 			"km": null,
 			"elev": null,
-			"load": 50,
+			"load": 51,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -548,7 +537,7 @@
 			"minutes": 15,
 			"km": null,
 			"elev": null,
-			"load": 8,
+			"load": 11,
 			"if": null,
 			"indoor": null,
 			"done": false
