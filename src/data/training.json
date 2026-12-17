@@ -389,6 +389,17 @@
 			"done": true
 		},
 		{
+			"date": "2026-12-17",
+			"sport": "run",
+			"minutes": 30,
+			"km": null,
+			"elev": null,
+			"load": 17,
+			"if": null,
+			"indoor": null,
+			"done": false
+		},
+		{
 			"date": "2026-12-18",
 			"sport": "bike",
 			"minutes": 210,
