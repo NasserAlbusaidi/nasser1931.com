@@ -437,6 +437,18 @@
 			"done": true
 		},
 		{
+			"id": "i225336238",
+			"date": "2026-12-20",
+			"sport": "run",
+			"minutes": 37,
+			"km": 5.07,
+			"elev": 42,
+			"load": 46,
+			"if": null,
+			"indoor": false,
+			"done": true
+		},
+		{
 			"id": "i225158024",
 			"date": "2026-12-20",
 			"sport": "strength",
