@@ -1,6 +1,6 @@
 {
 	"source": "intervals.icu",
-	"updated": "2026-12-19",
+	"updated": "2026-12-20",
 	"from": "2026-11-16",
 	"to": "2027-01-24",
 	"sessions": [
@@ -434,6 +434,18 @@
 			"load": 194,
 			"if": 0.81,
 			"indoor": false,
+			"done": true
+		},
+		{
+			"id": "i225158024",
+			"date": "2026-12-20",
+			"sport": "strength",
+			"minutes": 37,
+			"km": null,
+			"elev": null,
+			"load": 5,
+			"if": null,
+			"indoor": null,
 			"done": true
 		},
 		{
