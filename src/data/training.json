@@ -1,69 +1,9 @@
 {
 	"source": "intervals.icu",
-	"updated": "2026-12-20",
-	"from": "2026-11-16",
-	"to": "2027-01-24",
+	"updated": "2026-12-21",
+	"from": "2026-11-23",
+	"to": "2027-01-31",
 	"sessions": [
-		{
-			"id": "i211095008",
-			"date": "2026-11-17",
-			"sport": "bike",
-			"minutes": 30,
-			"km": 15.42,
-			"elev": 54,
-			"load": 35,
-			"if": 0.83,
-			"indoor": true,
-			"done": true
-		},
-		{
-			"id": "i211546428",
-			"date": "2026-11-18",
-			"sport": "bike",
-			"minutes": 46,
-			"km": 22.35,
-			"elev": 122,
-			"load": 38,
-			"if": 0.7,
-			"indoor": true,
-			"done": true
-		},
-		{
-			"id": "i212351512",
-			"date": "2026-11-20",
-			"sport": "bike",
-			"minutes": 243,
-			"km": 117.1,
-			"elev": 229,
-			"load": 223,
-			"if": 0.74,
-			"indoor": false,
-			"done": true
-		},
-		{
-			"id": "i212695675",
-			"date": "2026-11-21",
-			"sport": "strength",
-			"minutes": 40,
-			"km": null,
-			"elev": null,
-			"load": 4,
-			"if": null,
-			"indoor": null,
-			"done": true
-		},
-		{
-			"id": "i213038621",
-			"date": "2026-11-22",
-			"sport": "strength",
-			"minutes": 35,
-			"km": null,
-			"elev": null,
-			"load": 5,
-			"if": null,
-			"indoor": null,
-			"done": true
-		},
 		{
 			"id": "i213638481",
 			"date": "2026-11-23",
@@ -461,17 +401,6 @@
 			"done": true
 		},
 		{
-			"date": "2026-12-20",
-			"sport": "run",
-			"minutes": 40,
-			"km": null,
-			"elev": null,
-			"load": 25,
-			"if": null,
-			"indoor": null,
-			"done": false
-		},
-		{
 			"date": "2026-12-21",
 			"sport": "bike",
 			"minutes": 70,
@@ -808,6 +737,72 @@
 			"km": 5.12,
 			"elev": null,
 			"load": 43,
+			"if": null,
+			"indoor": null,
+			"done": false
+		},
+		{
+			"date": "2027-01-25",
+			"sport": "swim",
+			"minutes": 54,
+			"km": 1.86,
+			"elev": null,
+			"load": 60,
+			"if": null,
+			"indoor": null,
+			"done": false
+		},
+		{
+			"date": "2027-01-26",
+			"sport": "swim",
+			"minutes": 48,
+			"km": 1.67,
+			"elev": null,
+			"load": 54,
+			"if": null,
+			"indoor": null,
+			"done": false
+		},
+		{
+			"date": "2027-01-27",
+			"sport": "bike",
+			"minutes": 40,
+			"km": null,
+			"elev": null,
+			"load": 40,
+			"if": null,
+			"indoor": null,
+			"done": false
+		},
+		{
+			"date": "2027-01-28",
+			"sport": "run",
+			"minutes": 35,
+			"km": 4.91,
+			"elev": null,
+			"load": 45,
+			"if": null,
+			"indoor": null,
+			"done": false
+		},
+		{
+			"date": "2027-01-29",
+			"sport": "bike",
+			"minutes": 75,
+			"km": null,
+			"elev": null,
+			"load": 53,
+			"if": null,
+			"indoor": null,
+			"done": false
+		},
+		{
+			"date": "2027-01-30",
+			"sport": "run",
+			"minutes": 30,
+			"km": 3.84,
+			"elev": null,
+			"load": 32,
 			"if": null,
 			"indoor": null,
 			"done": false
