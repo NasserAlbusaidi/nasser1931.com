@@ -401,12 +401,24 @@
 			"done": true
 		},
 		{
+			"id": "i225745780",
 			"date": "2026-12-21",
 			"sport": "bike",
-			"minutes": 70,
+			"minutes": 81,
+			"km": 42.08,
+			"elev": 75,
+			"load": 108,
+			"if": 0.9,
+			"indoor": false,
+			"done": true
+		},
+		{
+			"date": "2026-12-22",
+			"sport": "bike",
+			"minutes": 75,
 			"km": null,
 			"elev": null,
-			"load": 83,
+			"load": 51,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -458,10 +470,10 @@
 		{
 			"date": "2026-12-26",
 			"sport": "bike",
-			"minutes": 45,
+			"minutes": 75,
 			"km": null,
 			"elev": null,
-			"load": 30,
+			"load": 51,
 			"if": null,
 			"indoor": null,
 			"done": false
