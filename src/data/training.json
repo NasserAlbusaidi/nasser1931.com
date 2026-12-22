@@ -1,6 +1,6 @@
 {
 	"source": "intervals.icu",
-	"updated": "2026-12-21",
+	"updated": "2026-12-22",
 	"from": "2026-11-23",
 	"to": "2027-01-31",
 	"sessions": [
@@ -413,15 +413,16 @@
 			"done": true
 		},
 		{
+			"id": "i226151105",
 			"date": "2026-12-22",
 			"sport": "bike",
-			"minutes": 75,
-			"km": null,
-			"elev": null,
-			"load": 51,
-			"if": null,
-			"indoor": null,
-			"done": false
+			"minutes": 110,
+			"km": 52.75,
+			"elev": 219,
+			"load": 144,
+			"if": 0.89,
+			"indoor": false,
+			"done": true
 		},
 		{
 			"date": "2026-12-22",
@@ -429,7 +430,7 @@
 			"minutes": 35,
 			"km": null,
 			"elev": null,
-			"load": 21,
+			"load": 24,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -451,7 +452,7 @@
 			"minutes": 15,
 			"km": null,
 			"elev": null,
-			"load": 11,
+			"load": 13,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -484,7 +485,7 @@
 			"minutes": 43,
 			"km": null,
 			"elev": null,
-			"load": 27,
+			"load": 31,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -506,7 +507,7 @@
 			"minutes": 35,
 			"km": null,
 			"elev": null,
-			"load": 21,
+			"load": 24,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -528,7 +529,7 @@
 			"minutes": 15,
 			"km": null,
 			"elev": null,
-			"load": 11,
+			"load": 13,
 			"if": null,
 			"indoor": null,
 			"done": false
