@@ -31,3 +31,13 @@ test('every Sayl district has its terrain, plan and picture', () => {
 		assert.ok(existsSync(new URL(`views/${id}.jpg`, root)), `${id}.jpg`);
 	}
 });
+
+// Firebase labels extensions it does not know as text/html, and Sayl reads an
+// HTML land file as "not found".
+test('Sayl terrain files are served as binary', () => {
+	const { headers } = JSON.parse(readFileSync(new URL('../firebase.json', import.meta.url), 'utf8')).hosting;
+	const rule = headers.find(h => h.source === '/play/sayl/lands/*.@(u16|i16|cover)');
+	assert.deepEqual(rule?.headers, [{ key: 'Content-Type', value: 'application/octet-stream' }]);
+	for (const file of readdirSync(new URL('lands/', root)))
+		assert.match(file, /\.(json|png|md|u16|i16|cover)$/, `${file} needs a Content-Type rule`);
+});
