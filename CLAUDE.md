@@ -128,6 +128,8 @@ Not on the homepage since the race poster (8 December 2026); the component, scen
 
 `public/play/<name>.html` holds the single-file toys from the owner's "stupid shit" project, served as-is (`/play/najm`). Each has a note in `src/content/stupidshit/` with `play`, `cover` (a 1200x750 JPG in `public/play/shots/`, JPG so firebase.json's year-long `.webp` cache never pins it), and optional `cover_alt` frontmatter; notes with `play` show in the toybox grid on `/stupidshit` (`Toybox.astro`) and get a Play button and the cover on their page (`Entry.astro`). The toys are copies; their originals live in the project's shared files, so re-copy after a toy changes. The Fog of War tools (Shipyard, Cockpit Lab, Ra'd) live in `/play` too but have no note; `/fogofwar` links them. Ghoul (the polyglot file that is also a bootable ISO and a shell script) is deliberately not hosted: a file like that on the domain risks a Safe Browsing flag.
 
+Kasr (`/play/kasr`, 23 December 2026) is a code-breaking game and a built file: every pane after the first is encrypted with the words that break the one before it. Its source, answers and private links live only in the project's shared files (`kasr/`). Never put an answer, a hint or a private link in this repository, in a commit message or in a pull request. Opened normally it sends nothing anywhere; opened with a private link it writes an encrypted game log to the site's Firebase Realtime Database.
+
 ## Retired sections
 
 Removed on 27 September 2026 at the owner's request; see the redirects under firebase.json.
