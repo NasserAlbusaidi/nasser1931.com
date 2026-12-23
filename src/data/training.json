@@ -425,15 +425,28 @@
 			"done": true
 		},
 		{
+			"id": "i226664828",
+			"date": "2026-12-23",
+			"sport": "run",
+			"minutes": 15,
+			"km": 2.12,
+			"elev": 20,
+			"load": 20,
+			"if": null,
+			"indoor": false,
+			"done": true
+		},
+		{
+			"id": "i226662955",
 			"date": "2026-12-23",
 			"sport": "bike",
-			"minutes": 120,
-			"km": null,
-			"elev": null,
-			"load": 88,
-			"if": null,
-			"indoor": null,
-			"done": false
+			"minutes": 100,
+			"km": 47.48,
+			"elev": 104,
+			"load": 94,
+			"if": 0.75,
+			"indoor": false,
+			"done": true
 		},
 		{
 			"date": "2026-12-23",
