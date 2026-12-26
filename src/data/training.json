@@ -461,6 +461,18 @@
 			"done": true
 		},
 		{
+			"id": "i227875828",
+			"date": "2026-12-26",
+			"sport": "strength",
+			"minutes": 36,
+			"km": null,
+			"elev": null,
+			"load": 6,
+			"if": null,
+			"indoor": null,
+			"done": true
+		},
+		{
 			"id": "i227854976",
 			"date": "2026-12-26",
 			"sport": "bike",
@@ -627,17 +639,6 @@
 			"done": false
 		},
 		{
-			"date": "2027-01-11",
-			"sport": "swim",
-			"minutes": 42,
-			"km": 1.46,
-			"elev": null,
-			"load": 47,
-			"if": null,
-			"indoor": null,
-			"done": false
-		},
-		{
 			"date": "2027-01-12",
 			"sport": "run",
 			"minutes": 38,
@@ -677,6 +678,17 @@
 			"km": 4.48,
 			"elev": null,
 			"load": 37,
+			"if": null,
+			"indoor": null,
+			"done": false
+		},
+		{
+			"date": "2027-01-16",
+			"sport": "swim",
+			"minutes": 42,
+			"km": 1.46,
+			"elev": null,
+			"load": 47,
 			"if": null,
 			"indoor": null,
 			"done": false
