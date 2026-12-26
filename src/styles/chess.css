@@ -1,6 +1,6 @@
 /* A square board and a column of controls on the site's poster grid. */
 .chess {
-  --size: clamp(490px, 100svh - 252px, 680px);
+  --size: clamp(490px, 100svh - 190px, 740px);
   --gap: clamp(2rem, 4vw, 4rem);
   --action: #004bea;
   --blue: #98b2e0;
@@ -271,9 +271,6 @@
   #hint { margin-block: .75rem; }
 }
 @media (max-width: 899px) {
-  body:has(.chess) .site-nav { display: none; }
-  body:has(.chess) .site-header .bar { flex-wrap: nowrap; }
-  body:has(.chess) .site-header .header-context { margin-left: auto; }
   .chess { --gutter: 1rem; --size: 560px; max-width: calc(560px + var(--gutter) * 2); }
   .room-grid { grid-template-columns: 100%; gap: 1rem; }
   .room-head { gap: .35rem; margin: 1.1rem 0; }
