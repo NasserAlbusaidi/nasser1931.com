@@ -18,7 +18,7 @@ const toys = journal.filter((entry): entry is typeof entry & { play: string } =>
     <main id="main-content" tabindex="-1" class="interior">
       <PageIntro title="Notes" eyebrow="Notes & observations" description="Small ideas, oddities, and things worth writing down." meta={`${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`} />
       {toys.length > 0 && <section aria-labelledby="toybox-title">
-        <div class="interior-section-head"><h2 id="toybox-title">The toybox</h2><span>{toys.length} things you can play, each one HTML file</span></div>
+        <div class="interior-section-head"><h2 id="toybox-title">The toybox</h2><span>{toys.length} things you can play</span></div>
         <Toybox toys={toys} />
       </section>}
       <section aria-labelledby="journal-title">

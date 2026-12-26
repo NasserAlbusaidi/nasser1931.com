@@ -26,6 +26,15 @@
             "value": "public, max-age=0, must-revalidate"
           }
         ]
+      },
+      {
+        "source": "/play/sayl/lands/*.@(u16|i16|cover)",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/octet-stream"
+          }
+        ]
       }
     ],
     "redirects": [

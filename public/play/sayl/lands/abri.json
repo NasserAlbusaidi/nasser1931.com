@@ -1,0 +1,16 @@
+{
+ "id": "abri",
+ "title": "Jabal al Abri, Al Hamra",
+ "lat": 23.06047,
+ "lon": 57.29861,
+ "size": 4096,
+ "margin": 512,
+ "step": 16,
+ "n": 320,
+ "offset": 599.0,
+ "scale": 0.02,
+ "min": 603.7,
+ "max": 1036.9,
+ "source": "Copernicus_DSM_COG_10_N23_00_E057_00_DEM.tif",
+ "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved."
+}
