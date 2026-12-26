@@ -34,6 +34,15 @@ for (const [from, to] of cases) {
 	});
 }
 
+// The chess room lives on its own subdomain (chess-worker/). Temporary, so a
+// browser never pins it; a room link's #fragment survives the hop.
+test('/play/chess → chess.nasser1931.com', () => {
+	const rule = resolve('/play/chess');
+	assert.equal(rule?.destination, 'https://chess.nasser1931.com/');
+	assert.equal(rule.type, 302);
+	assert.equal(resolve('/play/chess-license.txt'), null);
+});
+
 for (const route of ['/races', '/builds', '/reading', '/stupidshit']) {
 	test(`${route} is served, not redirected`, () => {
 		assert.equal(resolve(route), null);

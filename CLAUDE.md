@@ -130,7 +130,7 @@ Not on the homepage since the race poster (8 December 2026); the component, scen
 
 Kasr (`/play/kasr`, 23 December 2026) is a code-breaking game and a built file: every pane after the first is encrypted with the words that break the one before it. Its source, answers and private links live only in the project's shared files (`kasr/`). Never put an answer, a hint or a private link in this repository, in a commit message or in a pull request. Opened normally it sends nothing anywhere; opened with a private link it writes an encrypted game log to the site's Firebase Realtime Database.
 
-Chess room (`/play/chess`, 26 December 2026) is an Astro page, not a single-file toy: the owner learns chess there from a friend. `src/lib/chess.ts` holds every rule (lessons, quizzes, set-up positions, take back, pause) and is shared by the page and the Cloudflare Worker in `chess-worker/`; `scripts/chess.test.mjs` tests it. The page works alone without the Worker. It is served at `https://chess.nasser1931.com` by that Worker, not by Firebase, so any change to the chess page, `src/lib/chess.ts` or `chess-worker/` goes live only with `npm run chess:deploy` (README.md). Room links are secrets: never put one in this repository, a commit or a pull request. The friend is not technical, so keep labels plain and every control usable by tapping.
+Chess room (`/play/chess`, 26 December 2026) is an Astro page, not a single-file toy: the owner learns chess there from a friend. `src/lib/chess.ts` holds every rule (lessons, quizzes, set-up positions, take back, pause) and is shared by the page and the Cloudflare Worker in `chess-worker/`; `scripts/chess.test.mjs` tests it. The page works alone without the Worker. It is served at `https://chess.nasser1931.com` by that Worker, not by Firebase, so any change to the chess page, `src/lib/chess.ts` or `chess-worker/` goes live only with `npm run chess:deploy` (README.md). `/play/chess` on the main site 302s there (firebase.json) and is out of the sitemap. Room links are secrets: never put one in this repository, a commit or a pull request. The friend is not technical, so keep labels plain and every control usable by tapping.
 
 ## Retired sections
 
@@ -241,5 +241,5 @@ The homepage Race log card and `/races` read two files. `src/data/races.json` is
 
 `cleanUrls: true` means `/races` works (no `.html` suffix needed). `trailingSlash: false` 301s `/races/` to `/races`, so `astro.config.mjs` sets `trailingSlash: 'never'` and the RSS feed passes `trailingSlash: false`; canonical, sitemap, and feed URLs then point at the served page, not a redirect. `scripts/redirects.test.mjs` checks both settings.
 
-Redirects (all 301, one hop, checked by `scripts/redirects.test.mjs`): `/field`, `/field/**`, `/coach`, `/coach/**` → `/races`; `/paper`, `/paper/**` → `/builds`. Add a row to that test when you retire a route.
+Redirects (all 301, one hop, checked by `scripts/redirects.test.mjs`): `/field`, `/field/**`, `/coach`, `/coach/**` → `/races`; `/paper`, `/paper/**` → `/builds`. The one exception is `/play/chess`, a 302 to `https://chess.nasser1931.com/`. Add a row to that test when you retire a route.
 

@@ -73,7 +73,7 @@ The host can delete the room. An alarm deletes rooms after 30 days without use.
 
 Deploy from the repository root with `npm run chess:deploy`, after `npx wrangler login`. GitHub Actions does not deploy it.
 The first deploy creates the DNS record and certificate, because the `nasser1931.com` zone is on Cloudflare.
-Pull request previews use the live rooms. The allowed origins are in `chess-worker/room.ts`.
+`/play/chess` on the main site and on pull request previews redirects there, so test a chess change locally before deploying it. The allowed origins are in `chess-worker/room.ts`.
 
 ## Files of interest
 
