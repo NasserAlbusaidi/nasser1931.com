@@ -130,6 +130,8 @@ Not on the homepage since the race poster (8 December 2026); the component, scen
 
 Kasr (`/play/kasr`, 23 December 2026) is a code-breaking game and a built file: every pane after the first is encrypted with the words that break the one before it. Its source, answers and private links live only in the project's shared files (`kasr/`). Never put an answer, a hint or a private link in this repository, in a commit message or in a pull request. Opened normally it sends nothing anywhere; opened with a private link it writes an encrypted game log to the site's Firebase Realtime Database.
 
+Chess room (`/play/chess`, 26 December 2026) is an Astro page, not a single-file toy: the owner learns chess there from a friend. `src/lib/chess.ts` holds every rule (lessons, quizzes, set-up positions, take back, pause) and is shared by the page and the Cloudflare Worker in `chess-worker/`; `scripts/chess.test.mjs` tests it. The page works alone without the Worker. A change to `src/lib/chess.ts` or `chess-worker/` needs a Worker deploy as well as a site deploy, Worker first; commands are in README.md. Room links are secrets: never put one in this repository, a commit or a pull request. The friend is not technical, so keep labels plain and every control usable by tapping.
+
 ## Retired sections
 
 Removed on 27 September 2026 at the owner's request; see the redirects under firebase.json.

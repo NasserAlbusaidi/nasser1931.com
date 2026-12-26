@@ -65,9 +65,10 @@ Local builds on localhost and 127.0.0.1 use the Worker on port 8787.
 Solo practice and same-device games work without the Worker.
 
 Firebase serves the page. A Cloudflare Worker handles WebSockets, with one Durable Object per room.
-The server checks each move and binds each seat to a separate browser key.
-The invitation secret goes in the URL fragment. The room stores the board and the last 60 messages.
-The host can delete the room. An alarm deletes inactive rooms after 24 hours.
+The server checks each move with the same rules the page uses (`src/lib/chess.ts`, tested by `scripts/chess.test.mjs`).
+Each seat has its own secret in the URL fragment, so a player can open their link on any device. Anyone holding a link holds that seat.
+A quiz answer stays on the server until it is found or shown. The room stores the board and the last 60 messages.
+The host can delete the room. An alarm deletes rooms after 30 days without use.
 
 Deploy the Worker from the repository root with `npx --yes wrangler@4.177.0 deploy --config chess-worker/wrangler.jsonc`.
 Set `PUBLIC_CHESS_SERVER` to the public `wss://` origin without a trailing slash for every site build.

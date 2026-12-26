@@ -1,36 +1,57 @@
-import type { Command, Focus, Hello, Reply, Seat, Snapshot } from '../../lib/chess';
+import type { Command, Focus, Hello, Point, Reply, Seat, Snapshot } from '../../lib/chess';
 
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-const endpoint = local ? 'ws://127.0.0.1:8787' : import.meta.env.PUBLIC_CHESS_SERVER;
+const endpoint = local ? 'ws://127.0.0.1:8787' : (import.meta.env.PUBLIC_CHESS_SERVER ?? '');
 const token = () => crypto.randomUUID().replaceAll('-', '');
 const prefix = 'chess-room:';
+
+type Saved = { key: string; seen?: number; friend?: string };
+
+function saved(id: string): Saved | null {
+  try {
+    const value = localStorage.getItem(prefix + id);
+    return value && JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
 
 export function invitation() {
   const parts = /^#([a-f0-9]{32})(?:\.([a-f0-9]{32}))?$/.exec(location.hash);
   if (!parts) return null;
-  const [, id, invite] = parts;
+  const [, id, key] = parts;
+  const member = saved(id);
+  return { id, key: member?.key ?? key, returning: !!member };
+}
+
+/** The room this browser was in last, if it has not expired. */
+export function lastRoom() {
+  let last: { id: string; seen: number; friend: string } | null = null;
   try {
-    const saved = localStorage.getItem(prefix + id);
-    const member: { key: string; invite?: string } | null = saved && JSON.parse(saved);
-    return { id, invite: member?.invite ?? invite, key: member?.key };
+    for (const name of Object.keys(localStorage)) {
+      if (!name.startsWith(prefix)) continue;
+      const id = name.slice(prefix.length);
+      const { seen = 0, friend = '' } = saved(id) ?? {};
+      if (Date.now() - seen < 30 * 24 * 60 * 60 * 1000 && seen > (last?.seen ?? 0)) last = { id, seen, friend };
+    }
   } catch {
-    return { id, invite, key: undefined };
+    return null;
   }
+  return last;
 }
 
 export function connect(
   join: Omit<Hello, 'type' | 'key'> & { id?: string; key?: string },
   update: (state: Snapshot, seat: Seat, first: boolean) => void,
-  focus: (selection: Focus) => void,
+  peer: (event: Focus | Point) => void,
   status: (message: string) => void,
   error: (message: string) => void,
   stop: (message: string) => void,
 ) {
   const id = join.id ?? token();
   const key = join.key ?? token();
-  const invite = join.id ? join.invite : token();
+  let invite = join.id ? '' : token();
   const url = new URL(location.pathname, location.origin);
-  url.hash = id;
   let socket: WebSocket;
   let closed = false;
   let initial = true;
@@ -60,7 +81,7 @@ export function connect(
     const ws = socket = new WebSocket(endpoint + '/' + id);
     timeout = window.setTimeout(() => ws.close(), 12000);
     ws.onopen = () => {
-      const hello: Hello = initial ? { ...join, type: 'hello', key, invite } : { type: 'hello', key };
+      const hello: Hello = initial ? { type: 'hello', name: join.name, host: join.host, start: join.start, key, invite: invite || undefined } : { type: 'hello', key };
       ws.send(JSON.stringify(hello));
       last = Date.now();
       heartbeat = window.setInterval(() => {
@@ -74,18 +95,21 @@ export function connect(
       const reply = JSON.parse(event.data) as Reply;
       if (reply.type === 'stop') return finish(reply.reason);
       if (reply.type === 'error') return error(reply.reason);
-      if (reply.type === 'focus') return focus(reply);
+      if (reply.type === 'focus' || reply.type === 'point') return peer(reply);
       if (reply.type !== 'state') return;
       clearTimeout(timeout);
       retry = 0;
-      if (initial) {
-        try {
-          localStorage.setItem(prefix + id, JSON.stringify({ key, invite: reply.state.host === reply.seat ? invite : undefined }));
-        } catch {
-          error('This browser cannot save your seat. Keep this tab open.');
-        }
-        history.replaceState(null, '', url);
+      invite = reply.invite ?? '';
+      try {
+        const friend = reply.state.names[reply.seat ? 0 : 1];
+        localStorage.setItem(prefix + id, JSON.stringify({ key, seen: Date.now(), friend } satisfies Saved));
+      } catch {
+        if (initial) error('This browser cannot save your seat. Keep your link.');
       }
+      // A guest keeps the full link, so "open in browser" from a chat app still works.
+      // The host's address stays without a key, in case they send that instead of the invitation.
+      url.hash = reply.invite ? id : id + '.' + key;
+      if (initial) history.replaceState(null, '', url);
       status('');
       update(reply.state, reply.seat, initial);
       initial = false;
@@ -106,7 +130,16 @@ export function connect(
 
   queueMicrotask(open);
   return {
-    link: url.href + '.' + invite,
+    /** The friend's link. Only the host can see it. */
+    get link() {
+      url.hash = id + '.' + invite;
+      return url.href;
+    },
+    /** The same seat on another device. */
+    get own() {
+      url.hash = id + '.' + key;
+      return url.href;
+    },
     send(cmd: Command) {
       if (socket?.readyState !== WebSocket.OPEN || closed) {
         error('Wait for the room to reconnect.');
