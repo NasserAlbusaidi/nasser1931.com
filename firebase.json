@@ -30,6 +30,11 @@
     ],
     "redirects": [
       {
+        "source": "/play/chess",
+        "destination": "https://chess.nasser1931.com/",
+        "type": 302
+      },
+      {
         "source": "/field",
         "destination": "/races",
         "type": 301

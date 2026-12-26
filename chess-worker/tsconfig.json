@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "include": ["room.ts"],
+  "exclude": [".wrangler"],
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types"],
+    "lib": ["ES2022"]
+  }
+}

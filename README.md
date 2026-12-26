@@ -24,6 +24,7 @@ Design notes are in [`DESIGN.md`](./DESIGN.md), project notes in [`CLAUDE.md`](.
 /builds       Projects: apps, tools, and open source
 /races        Mars and its race moons, the build-up ladder, and every race with splits and paces
 /stupidshit   Notes: short pieces, written in Notion
+/play/chess   Chess lessons, chat and two-player games; its home is chess.nasser1931.com
 /reading      the shelf, series tracks, and finished books by year
 /sky          night-sky photos, with capture data and a timelapse
 ```
@@ -55,6 +56,24 @@ firebase deploy --only hosting --project nasser-portfolio   # manual deploy
 ```
 
 `main` auto-deploys through GitHub Actions. Pull requests get a preview channel.
+
+## Chess room
+
+Run `npm run dev` and `npm run chess:dev` in separate terminals. Open `/play/chess`.
+Open the invitation in another browser profile to try the second seat.
+Local builds on localhost and 127.0.0.1 use the Worker on port 8787.
+Solo practice and same-device games work without the Worker.
+
+`https://chess.nasser1931.com` is a Cloudflare Worker. It serves the page and handles WebSockets, with one Durable Object per room.
+`scripts/chess-site.mjs` copies the built page and only the files it uses into `chess-worker/site/`. Any other address there redirects to the main site.
+The server checks each move with the same rules the page uses (`src/lib/chess.ts`, tested by `scripts/chess.test.mjs`).
+Each seat has its own secret in the URL fragment, so a player can open their link on any device. Anyone holding a link holds that seat.
+A quiz answer stays on the server until it is found or shown. The room stores the board and the last 60 messages.
+The host can delete the room. An alarm deletes rooms after 30 days without use.
+
+Deploy from the repository root with `npm run chess:deploy`, after `npx wrangler login`. GitHub Actions does not deploy it.
+The first deploy creates the DNS record and certificate, because the `nasser1931.com` zone is on Cloudflare.
+`/play/chess` on the main site and on pull request previews redirects there, so test a chess change locally before deploying it. The allowed origins are in `chess-worker/room.ts`.
 
 ## Files of interest
 

@@ -18,7 +18,7 @@ const { title, summary, date, eyebrow, play, cover, coverAlt } = Astro.props;
           <div class="entry-meta"><span>{eyebrow} /</span><FormattedDate date={date} /></div>
           <h1>{title}</h1>
           <p class="entry-summary">{summary}</p>
-          {play && <p class="entry-play"><a class="entry-play-button" href={play}>Play it <span aria-hidden="true">↗</span></a><span>One HTML file. Runs in your browser, nothing to install.</span></p>}
+          {play && <p class="entry-play"><a class="entry-play-button" href={play}>Play it <span aria-hidden="true">↗</span></a><span>Runs in your browser, nothing to install.</span></p>}
         </header>
         {cover && <figure class="entry-cover">{play ? <a href={play} tabindex="-1" aria-hidden="true"><img src={cover} alt="" width="1200" height="750" loading="eager" decoding="async" /></a> : <img src={cover} alt={coverAlt ?? ''} width="1200" height="750" loading="eager" decoding="async" />}{coverAlt && <figcaption>{coverAlt}</figcaption>}</figure>}
         <div class="entry-prose"><slot /></div>

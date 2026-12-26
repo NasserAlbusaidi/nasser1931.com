@@ -13,9 +13,10 @@ export default defineConfig({
   // canonical and sitemap URLs must match or every one of them is a 301.
   trailingSlash: 'never',
   // The hidden room stays out of the sitemap; its page also asks not to be indexed.
+  // The chess page lives on chess.nasser1931.com; /play/chess only redirects there.
   // Journal posts: a paragraph that is only an intervals.icu or Strava activity link becomes a workout card.
   markdown: { remarkPlugins: [remarkWorkout] },
-  integrations: [mdx(), sitemap({ filter: (page) => !['/pluto', '/journal/write'].includes(new URL(page).pathname) })],
+  integrations: [mdx(), sitemap({ filter: (page) => !['/pluto', '/journal/write', '/play/chess'].includes(new URL(page).pathname) })],
   vite: {
     plugins: [tailwindcss()],
   },

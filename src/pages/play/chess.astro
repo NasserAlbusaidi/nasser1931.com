@@ -1,0 +1,142 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Artwork from '../../components/chess/Artwork.astro';
+import Icon from '../../components/chess/Icon.astro';
+import { lessons } from '../../lib/chess';
+import '../../styles/chess.css';
+const tools = [['move', 'Move'], ['arrow', 'Arrow'], ['circle', 'Circle'], ['clear', 'Clear']];
+const teaching = [['ask', 'Ask a move'], ['setup', 'Set up'], ['attacks', 'Attacked']];
+const groups = [['pieces', 'How the pieces move'], ['ideas', 'First ideas']];
+const men = ['k', 'q', 'r', 'b', 'n', 'p'];
+const names = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
+const tabs = ['Practice', 'Chat', 'Moves'];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title="Chess room — Nasser Al Busaidi" description="Learn chess together. Invite a friend to draw on the board, chat and play a game." image={{ src: '/play/shots/chess.jpg' }} />
+    <meta name="referrer" content="no-referrer" />
+  </head>
+  <body>
+    <main class="chess" id="main-content" tabindex="-1">
+      <Artwork />
+      <header class="room-head">
+        <h1>Chess room<svg aria-hidden="true" viewBox="0 0 30 30"><path fill="currentColor" d="M0 0h10v10H0zm20 0h10v10H20zM10 10h10v10H10zM0 20h10v10H0zm20 0h10v10H20z"/></svg></h1>
+        <button id="help" aria-label="How to play"><Icon name="help" /><span>How to play</span></button>
+        <button id="invite" class="primary"><Icon name="invite" /><span>Invite a friend</span></button>
+      </header>
+      <noscript>Turn on JavaScript to use the chessboard.</noscript>
+      <div id="connection" role="status" hidden></div>
+      <div id="rejoin" hidden></div>
+      <div class="room-grid">
+        <section class="tabletop" aria-label="Chessboard">
+          <div id="board">
+            <div id="squares" role="group" aria-label="Chessboard. Use the arrow keys to navigate. Press Enter to select."></div>
+            <svg id="marks" viewBox="0 0 800 800" aria-hidden="true"></svg>
+            <div id="pointer" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M4 3 21 11 13 13 10 21 4 3Z"/></svg><span></span></div>
+          </div>
+          <div id="banner" role="status" hidden></div>
+          <div class="under-board">
+            <div id="turn" role="status"><i></i><span>White to move</span></div>
+            <div class="history-controls">
+              <button id="undo" title="Previous move" aria-label="Previous move"><Icon name="undo"/></button>
+              <button id="redo" title="Next move" aria-label="Next move"><Icon name="redo"/></button>
+              <button id="reset" title="Reset board" aria-label="Reset board"><Icon name="reset"/></button>
+              <button id="flip" title="Flip board" aria-label="Flip board"><Icon name="flip"/><span>Flip</span></button>
+            </div>
+          </div>
+        </section>
+        <aside aria-label="Room controls">
+          <div class="modes">
+            <button id="lesson" aria-pressed="true"><Icon name="lesson"/>Lesson</button>
+            <button id="game" aria-pressed="false"><Icon name="game"/>Game</button>
+          </div>
+          <div id="people" hidden></div>
+          <div id="lesson-tools">
+            <div class="tools">
+              {tools.map(([id, label]) => <button data-tool={id} aria-pressed={id === 'clear' ? undefined : String(id === 'move')}><Icon name={id}/>{label}</button>)}
+            </div>
+            <div class="tools teaching">
+              {teaching.map(([id, label]) => <button data-tool={id} aria-pressed="false"><Icon name={id}/>{label}</button>)}
+            </div>
+            <div id="setup" hidden>
+              <div class="palette">
+                {['w', 'b'].map(color => men.map(type => <button data-brush={color + type} aria-label={`${color === 'w' ? 'White' : 'Black'} ${names[type as keyof typeof names]}`} aria-pressed={String(color + type === 'wq')}>
+                  <svg class:list={['man', { black: color === 'b' }]} viewBox="0 0 64 64" aria-hidden="true"><use href={'#piece-' + type}/></svg>
+                </button>))}
+              </div>
+              <div class="setup-actions">
+                <button data-brush="erase" aria-pressed="false">Eraser</button>
+                <button id="empty">Empty board</button>
+                <button id="side"></button>
+                <button id="done" class="primary">Done</button>
+              </div>
+            </div>
+            <p id="hint" aria-live="polite">Select a piece to see its legal moves. Both of you can move either side in a lesson.</p>
+          </div>
+          <div id="match" hidden>
+            <p id="match-info"></p>
+            <div id="taken" aria-label="Captured pieces"></div>
+            <div class="tools" id="playing">
+              <button data-offer="takeback"><Icon name="undo"/>Take back</button>
+              <button data-offer="pause"><Icon name="pause"/>Pause</button>
+              <button data-offer="draw"><Icon name="draw"/>Draw</button>
+              <button id="resign"><Icon name="resign"/>Resign</button>
+            </div>
+            <button id="again" class="outlined" hidden>Rematch</button>
+            <button id="review" class="outlined" hidden>Review together</button>
+          </div>
+          <div class="panels">
+            <div class="tabs">
+              {tabs.map(label => <button data-tab={label.toLowerCase()} aria-pressed={label === 'Practice' ? 'true' : 'false'}><Icon name={label.toLowerCase()}/>{label}{label === 'Chat' && <b id="unread" hidden></b>}</button>)}
+            </div>
+            <section id="practice" aria-label="Practice positions">
+              <div id="exercise" hidden>
+                <h2></h2>
+                <p></p>
+                <div><button id="clue">Show hint</button><button id="retry">Try again</button><button id="next">Next lesson</button></div>
+                <p id="solution" hidden></p>
+              </div>
+              <div id="positions">
+                {groups.map(([group, title]) => <h2>{title}</h2><div class="tiles">
+                  {lessons.map((item, i) => item.group === group && <button data-preset={i}>
+                    <span class="diagram" aria-hidden="true"><svg class="man" viewBox="0 0 64 64"><use href={'#piece-' + item.piece}/></svg></span>
+                    <strong>{item.title}</strong>
+                  </button>)}
+                </div>)}
+              </div>
+            </section>
+            <section id="chat" hidden aria-label="Chat">
+              <div id="messages" role="log" aria-live="polite"></div>
+              <div id="quick"></div>
+              <form class="send">
+                <input type="text" name="message" aria-label="Message" maxlength="400" placeholder="Write a message…" autocomplete="off" required/>
+                <button class="primary" aria-label="Send message"><Icon name="send"/></button>
+              </form>
+            </section>
+            <section id="moves" hidden aria-label="Moves"></section>
+          </div>
+        </aside>
+      </div>
+      <div class="room-foot"><a href="/stupidshit">← All games and notes</a><button id="sound"></button><button id="room-options" hidden>Room settings</button></div>
+      {/* On a phone the board and the chat do not fit together, so the latest message stays at the bottom. */}
+      <div id="dock" hidden>
+        <button id="latest" hidden></button>
+        <form class="send">
+          <input type="text" name="message" aria-label="Message" maxlength="400" placeholder="Write a message…" autocomplete="off" required/>
+          <button class="primary" aria-label="Send message"><Icon name="send"/></button>
+        </form>
+      </div>
+      <div id="toast" role="status" hidden></div>
+      <dialog id="popup" aria-labelledby="dialog-title">
+        <header><h2 id="dialog-title"></h2><button id="close" aria-label="Close"><Icon name="close"/></button></header>
+        <div id="content"></div>
+      </dialog>
+    </main>
+    <Footer />
+    <script>
+      import '../../scripts/chess/main';
+    </script>
+  </body>
+</html>

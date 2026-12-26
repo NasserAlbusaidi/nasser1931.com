@@ -1,0 +1,14 @@
+{
+  "name": "nasser-chess",
+  "main": "room.ts",
+  "compatibility_date": "2026-12-01",
+  // The page and its live rooms share one address. Cloudflare adds the DNS record and certificate on deploy.
+  "routes": [{ "pattern": "chess.nasser1931.com", "custom_domain": true }],
+  "workers_dev": false,
+  // Written by scripts/chess-site.mjs. The Worker only sees requests that match no file here.
+  "assets": { "directory": "./site" },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "ChessRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChessRoom"] }]
+}
