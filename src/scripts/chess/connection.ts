@@ -1,7 +1,7 @@
 import type { Command, Focus, Hello, Point, Reply, Seat, Snapshot } from '../../lib/chess';
 
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-const endpoint = local ? 'ws://127.0.0.1:8787' : (import.meta.env.PUBLIC_CHESS_SERVER ?? '');
+const endpoint = local ? 'ws://127.0.0.1:8787' : 'wss://chess.nasser1931.com';
 const token = () => crypto.randomUUID().replaceAll('-', '');
 const prefix = 'chess-room:';
 
@@ -76,7 +76,6 @@ export function connect(
 
   function open() {
     if (closed) return;
-    if (!endpoint) return finish('Online rooms are not configured on this site yet.');
     status(initial ? 'Connecting to the room…' : 'Reconnecting…');
     const ws = socket = new WebSocket(endpoint + '/' + id);
     timeout = window.setTimeout(() => ws.close(), 12000);

@@ -1,7 +1,11 @@
 import { DurableObject } from 'cloudflare:workers';
 import { apply, other, restore, roleNames, square, view, type Command, type Hello, type Reply, type Seat, type Snapshot } from '../src/lib/chess';
 
-interface Env { ROOMS: DurableObjectNamespace<ChessRoom> }
+interface Env {
+  ROOMS: DurableObjectNamespace<ChessRoom>;
+  /** Set by `npm run chess:dev` only. */
+  LOCAL?: string;
+}
 type Room = Omit<Snapshot, 'online'> & { keys: [string, string]; expires: number };
 type Session = { seat: Seat; since: number; count: number; points: number };
 
@@ -21,13 +25,15 @@ function name(value: unknown) {
 export default {
   fetch(request: Request, env: Env) {
     const url = new URL(request.url);
+    // Everything else the page links to lives on the main site.
+    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket')
+      return Response.redirect('https://nasser1931.com' + url.pathname + url.search, 302);
     const origin = request.headers.get('Origin') ?? '';
-    const local = ['localhost', '127.0.0.1'].includes(url.hostname) && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
-    const site = /^https:\/\/(nasser1931\.com|nasser-portfolio(--[a-z0-9-]+)?\.web\.app|nasser-portfolio\.firebaseapp\.com)$/.test(origin);
+    const local = env.LOCAL === 'yes' && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
+    const site = /^https:\/\/((chess\.)?nasser1931\.com|nasser-portfolio(--[a-z0-9-]+)?\.web\.app|nasser-portfolio\.firebaseapp\.com)$/.test(origin);
     if (!local && !site) return new Response('Forbidden', { status: 403 });
     const id = url.pathname.slice(1);
-    if (!token(id) || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket')
-      return new Response('Expected a room connection', { status: 400 });
+    if (!token(id)) return new Response('Expected a room', { status: 400 });
     return env.ROOMS.getByName(id).fetch(request);
   },
 };

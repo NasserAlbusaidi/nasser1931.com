@@ -36,3 +36,4 @@ firestore-debug.log*
 
 # Local chess rooms and Worker build cache
 .wrangler/
+chess-worker/site/
