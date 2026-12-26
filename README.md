@@ -24,6 +24,7 @@ Design notes are in [`DESIGN.md`](./DESIGN.md), project notes in [`CLAUDE.md`](.
 /builds       Projects: apps, tools, and open source
 /races        Mars and its race moons, the build-up ladder, and every race with splits and paces
 /stupidshit   Notes: short pieces, written in Notion
+/play/chess   Chess lessons, chat and two-player games
 /reading      the shelf, series tracks, and finished books by year
 /sky          night-sky photos, with capture data and a timelapse
 ```
@@ -55,6 +56,23 @@ firebase deploy --only hosting --project nasser-portfolio   # manual deploy
 ```
 
 `main` auto-deploys through GitHub Actions. Pull requests get a preview channel.
+
+## Chess room
+
+Run `npm run dev` and `npm run chess:dev` in separate terminals. Open `/play/chess`.
+Open the invitation in another browser profile to try the second seat.
+Local builds on localhost and 127.0.0.1 use the Worker on port 8787.
+Solo practice and same-device games work without the Worker.
+
+Firebase serves the page. A Cloudflare Worker handles WebSockets, with one Durable Object per room.
+The server checks each move and binds each seat to a separate browser key.
+The invitation secret goes in the URL fragment. The room stores the board and the last 60 messages.
+The host can delete the room. An alarm deletes inactive rooms after 24 hours.
+
+Deploy the Worker from the repository root with `npx --yes wrangler@4.177.0 deploy --config chess-worker/wrangler.jsonc`.
+Set `PUBLIC_CHESS_SERVER` to the public `wss://` origin without a trailing slash for every site build.
+For a single shared deployment, set the public origin in `src/scripts/chess/connection.ts` so scheduled rebuilds also use it.
+The domain, Firebase site and preview origins are checked in `chess-worker/room.ts`.
 
 ## Files of interest
 

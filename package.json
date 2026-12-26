@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "chess:dev": "npx --yes wrangler@4.177.0 dev --local --config chess-worker/wrangler.jsonc --port 8787",
     "refresh-next-race": "node scripts/refresh-next-race.mjs",
     "refresh-reading": "node scripts/refresh-reading.mjs",
     "import-storygraph": "node scripts/import-storygraph.mjs",
@@ -33,6 +34,7 @@
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@tailwindcss/vite": "^4.2.4",
     "astro": "^6.1.9",
+    "chess.js": "^1.4.0",
     "fontkit": "^2.0.4",
     "micromark": "^4.0.3",
     "micromark-extension-gfm": "^3.0.0",
@@ -41,6 +43,7 @@
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261223.1",
     "csv-parse": "^7.0.2",
     "exifr": "^7.1.3"
   }
