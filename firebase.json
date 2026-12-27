@@ -35,6 +35,16 @@
         "type": 302
       },
       {
+        "source": "/play/kasr",
+        "destination": "/stupidshit",
+        "type": 301
+      },
+      {
+        "source": "/stupidshit/2026-12-23-kasr",
+        "destination": "/stupidshit",
+        "type": 301
+      },
+      {
         "source": "/field",
         "destination": "/races",
         "type": 301

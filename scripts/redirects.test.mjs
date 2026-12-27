@@ -21,6 +21,8 @@ const cases = [
 	['/coach/anything/deep', '/races'],
 	['/paper', '/builds'],
 	['/paper/figures/fig1_hero_landscape.png', '/builds'],
+	['/play/kasr', '/stupidshit'],
+	['/stupidshit/2026-12-23-kasr', '/stupidshit'],
 ];
 
 for (const [from, to] of cases) {
