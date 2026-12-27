@@ -128,8 +128,6 @@ Not on the homepage since the race poster (8 December 2026); the component, scen
 
 `public/play/<name>.html` holds the single-file toys from the owner's "stupid shit" project, served as-is (`/play/najm`). Each has a note in `src/content/stupidshit/` with `play`, `cover` (a 1200x750 JPG in `public/play/shots/`, JPG so firebase.json's year-long `.webp` cache never pins it), and optional `cover_alt` frontmatter; notes with `play` show in the toybox grid on `/stupidshit` (`Toybox.astro`) and get a Play button and the cover on their page (`Entry.astro`). The toys are copies; their originals live in the project's shared files, so re-copy after a toy changes. The Fog of War tools (Shipyard, Cockpit Lab, Ra'd) live in `/play` too but have no note; `/fogofwar` links them. Ghoul (the polyglot file that is also a bootable ISO and a shell script) is deliberately not hosted: a file like that on the domain risks a Safe Browsing flag.
 
-Kasr (`/play/kasr`, 23 December 2026) is a code-breaking game and a built file: every pane after the first is encrypted with the words that break the one before it. Its source, answers and private links live only in the project's shared files (`kasr/`). Never put an answer, a hint or a private link in this repository, in a commit message or in a pull request. Opened normally it sends nothing anywhere; opened with a private link it writes an encrypted game log to the site's Firebase Realtime Database.
-
 Chess room (`/play/chess`, 26 December 2026) is an Astro page, not a single-file toy: the owner learns chess there from a friend. `src/lib/chess.ts` holds every rule (lessons, quizzes, set-up positions, take back, pause) and is shared by the page and the Cloudflare Worker in `chess-worker/`; `scripts/chess.test.mjs` tests it. The page works alone without the Worker. It is served at `https://chess.nasser1931.com` by that Worker, not by Firebase, so any change to the chess page, `src/lib/chess.ts` or `chess-worker/` goes live only with `npm run chess:deploy` (README.md). `/play/chess` on the main site 302s there (firebase.json) and is out of the sitemap. Room links are secrets: never put one in this repository, a commit or a pull request. The friend is not technical, so keep labels plain and every control usable by tapping.
 
 ## Retired sections
@@ -138,6 +136,7 @@ Removed on 27 September 2026 at the owner's request; see the redirects under fir
 
 - **Life (`/field`) and the training pulse.** The ride snapshot, `HomePulse`, `training.json`, the `field` content collection, and the Life nav link are gone. Races moved to `/races`.
 - **The Silent Creep (`/paper`).** The study, its figures, the paper log, and the `sync-paper` workflow are gone. The study stays private in `NasserAlbusaidi/project-furnace`. Do not re-add a sync from that repo without the owner asking.
+- **Kasr (`/play/kasr`).** The code-breaking toy, its note and its cover, removed on 27 December 2026. Its source, answers and private links stay in the project's shared files, never in this repository.
 
 ## Season and training
 
@@ -241,5 +240,5 @@ The homepage Race log card and `/races` read two files. `src/data/races.json` is
 
 `cleanUrls: true` means `/races` works (no `.html` suffix needed). `trailingSlash: false` 301s `/races/` to `/races`, so `astro.config.mjs` sets `trailingSlash: 'never'` and the RSS feed passes `trailingSlash: false`; canonical, sitemap, and feed URLs then point at the served page, not a redirect. `scripts/redirects.test.mjs` checks both settings.
 
-Redirects (all 301, one hop, checked by `scripts/redirects.test.mjs`): `/field`, `/field/**`, `/coach`, `/coach/**` → `/races`; `/paper`, `/paper/**` → `/builds`. The one exception is `/play/chess`, a 302 to `https://chess.nasser1931.com/`. Add a row to that test when you retire a route.
+Redirects (all 301, one hop, checked by `scripts/redirects.test.mjs`): `/field`, `/field/**`, `/coach`, `/coach/**` → `/races`; `/paper`, `/paper/**` → `/builds`; `/play/kasr`, `/stupidshit/2026-12-23-kasr` → `/stupidshit`. The one exception is `/play/chess`, a 302 to `https://chess.nasser1931.com/`. Add a row to that test when you retire a route.
 
