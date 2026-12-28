@@ -413,12 +413,35 @@
 			"done": true
 		},
 		{
+			"id": "i228687473",
 			"date": "2026-12-28",
-			"sport": "bike",
-			"minutes": 45,
+			"sport": "strength",
+			"minutes": 33,
 			"km": null,
 			"elev": null,
-			"load": 39,
+			"load": 10,
+			"if": null,
+			"indoor": null,
+			"done": true
+		},
+		{
+			"date": "2026-12-28",
+			"sport": "run",
+			"minutes": 43,
+			"km": null,
+			"elev": null,
+			"load": 31,
+			"if": null,
+			"indoor": null,
+			"done": false
+		},
+		{
+			"date": "2026-12-29",
+			"sport": "bike",
+			"minutes": 148,
+			"km": null,
+			"elev": null,
+			"load": 110,
 			"if": null,
 			"indoor": null,
 			"done": false
