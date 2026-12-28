@@ -1,6 +1,6 @@
 {
 	"source": "intervals.icu",
-	"updated": "2026-12-28",
+	"updated": "2026-12-29",
 	"from": "2026-11-30",
 	"to": "2027-02-07",
 	"sessions": [
@@ -413,6 +413,18 @@
 			"done": true
 		},
 		{
+			"id": "i228925679",
+			"date": "2026-12-28",
+			"sport": "run",
+			"minutes": 47,
+			"km": 6.02,
+			"elev": 47,
+			"load": 51,
+			"if": null,
+			"indoor": false,
+			"done": true
+		},
+		{
 			"id": "i228687473",
 			"date": "2026-12-28",
 			"sport": "strength",
@@ -423,17 +435,6 @@
 			"if": null,
 			"indoor": null,
 			"done": true
-		},
-		{
-			"date": "2026-12-28",
-			"sport": "run",
-			"minutes": 43,
-			"km": null,
-			"elev": null,
-			"load": 31,
-			"if": null,
-			"indoor": null,
-			"done": false
 		},
 		{
 			"date": "2026-12-29",
@@ -515,10 +516,10 @@
 		{
 			"date": "2027-01-04",
 			"sport": "swim",
-			"minutes": 44,
-			"km": 1.59,
+			"minutes": 37,
+			"km": 1.21,
 			"elev": null,
-			"load": 47,
+			"load": 21,
 			"if": null,
 			"indoor": null,
 			"done": false
@@ -702,10 +703,10 @@
 		{
 			"date": "2027-01-25",
 			"sport": "swim",
-			"minutes": 54,
-			"km": 1.86,
+			"minutes": 44,
+			"km": 1.59,
 			"elev": null,
-			"load": 60,
+			"load": 47,
 			"if": null,
 			"indoor": null,
 			"done": false
