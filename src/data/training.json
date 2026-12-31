@@ -461,6 +461,18 @@
 			"done": true
 		},
 		{
+			"id": "i230270743",
+			"date": "2026-12-31",
+			"sport": "strength",
+			"minutes": 21,
+			"km": null,
+			"elev": null,
+			"load": 2,
+			"if": null,
+			"indoor": null,
+			"done": true
+		},
+		{
 			"date": "2027-01-02",
 			"sport": "bike",
 			"minutes": 42,
